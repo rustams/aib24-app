@@ -62,7 +62,7 @@ export default defineNuxtRouteMiddleware(async (
     }
 
     $logger.log('>> stop')
-  } catch (error: any) {
+  } catch (error: unknown) {
     const appError = createError({
       statusCode: 404,
       statusMessage: error?.message || error,

@@ -289,7 +289,7 @@ async function makeInit(): Promise<void> {
         placement: string
         userId: number
         handler: string
-        options: any
+        options: Record<string, unknown> | null
         title: string
         description: string
       }[]
@@ -328,7 +328,7 @@ onMounted(async () => {
       stepCode.value = key
       await step.action()
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     processErrorGlobal(error)
   }
 })

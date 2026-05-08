@@ -3,10 +3,11 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "scripts": {
-  },
-  "dependencies": {
-  },
-  "devDependencies": {
+  "scripts": {},
+  "dependencies": {},
+  "devDependencies": {},
+  "volta": {
+    "node": "24.15.0",
+    "npm": "11.14.0"
   }
 }

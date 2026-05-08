@@ -138,8 +138,8 @@ onUnmounted(() => {
         />
         <div>
           <B24InputMenu
-            v-model="dropdownValue"
             id="select"
+            v-model="dropdownValue"
             multiple
             class="w-[200px]"
             value-key="value"

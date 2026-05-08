@@ -5,22 +5,45 @@
 .nitro
 .cache
 dist
+frontend/.nuxt
+frontend/.output
+frontend/.data
+frontend/dist
 
 # Node dependencies
 node_modules
 .pnpm-store
+frontend/node_modules
+*.tsbuildinfo
 
 # Logs
 *.log
+logs/**
+!logs/**/.gitkeep
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
 # Python compiled files
 *.pyc
+__pycache__/
+.venv
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.python-version
 
 # Misc
 .DS_Store
 .fleet
 .idea
 /@tmp
+.vscode/
+tmp/
+temp/
 
 # Local env files
 .env
@@ -30,6 +53,17 @@ node_modules
 !.env.prod.example
 !backends/php/.env*
 
-# dev/build outputs
-backend/php/vendor
+# Security and scan artifacts
+reports/
 
+# Docker/local infra state
+.docker/
+docker-compose.override.yml
+
+# Runtime uploads / generated assets
+uploads/
+storage/
+
+# Legacy typo keep + correct path
+backend/php/vendor
+backends/php/vendor
