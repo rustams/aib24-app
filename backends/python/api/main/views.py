@@ -4,11 +4,12 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.clickjacking import xframe_options_exempt
 
-from .utils.decorators import auth_required, log_errors
+from .utils.decorators import auth_required, log_errors, collect_request_data
 from .utils import AuthorizedRequest
 from .models import ApplicationInstallation
 
 from config import load_config
+import logging
 
 __all__ = [
     "root",
@@ -17,9 +18,11 @@ __all__ = [
     "get_list",
     "install",
     "get_token",
+    "client_log",
 ]
 
 config = load_config()
+client_logger = logging.getLogger("main.client")
 
 
 @xframe_options_exempt
@@ -87,3 +90,32 @@ def install(request: AuthorizedRequest):
 @auth_required
 def get_token(request: AuthorizedRequest):
     return JsonResponse({"token": request.bitrix24_account.create_jwt_token()})
+
+
+@xframe_options_exempt
+@csrf_exempt
+@require_POST
+@log_errors("client_log")
+@collect_request_data
+def client_log(request):
+    data = getattr(request, "data", {}) or {}
+    level = str(data.get("level", "error")).lower()
+    message = str(data.get("message", "frontend client error"))[:500]
+    extra = {
+        "source": "frontend",
+        "event_type": data.get("event_type", "ui_error"),
+        "url": data.get("url"),
+        "user_agent": data.get("user_agent"),
+        "stack": data.get("stack"),
+        "meta": data.get("meta"),
+        "request_id": data.get("request_id") or getattr(request, "request_id", "-"),
+    }
+
+    log_fn = client_logger.error
+    if level == "warn":
+        log_fn = client_logger.warning
+    elif level == "info":
+        log_fn = client_logger.info
+
+    log_fn(message, extra=extra)
+    return JsonResponse({"ok": True})

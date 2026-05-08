@@ -1,5 +1,6 @@
 from pathlib import Path
 from urllib.parse import urlparse
+import bugsnag
 
 from config import config
 
@@ -9,6 +10,13 @@ if config.db_type == "mysql":
     pymysql.install_as_MySQLdb()
 
 BASE_DIR = Path(__file__).resolve().parent
+
+if config.bugsnag_api_key:
+    bugsnag.configure(
+        api_key=config.bugsnag_api_key,
+        release_stage=config.bugsnag_release_stage,
+        project_root=str(BASE_DIR),
+    )
 
 SECRET_KEY = config.jwt_secret
 DEBUG = True
@@ -36,11 +44,14 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "corsheaders",
+    "bugsnag.django",
     "main",
 ]
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
+    "main.middleware.RequestIdMiddleware",
+    "bugsnag.django.middleware.BugsnagMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -93,3 +104,50 @@ STATIC_URL = "api/static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 CORS_ALLOW_ALL_ORIGINS = True
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "json": {
+            "()": "pythonjsonlogger.jsonlogger.JsonFormatter",
+            "fmt": "%(asctime)s %(levelname)s %(name)s %(message)s %(request_id)s %(pathname)s %(lineno)d",
+        },
+    },
+    "filters": {
+        "request_id": {
+            "()": "main.logging_filters.RequestIdFilter",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "json",
+            "filters": ["request_id"],
+        },
+        "file": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "formatter": "json",
+            "filename": config.log_file,
+            "maxBytes": 10 * 1024 * 1024,
+            "backupCount": 5,
+            "filters": ["request_id"],
+        },
+    },
+    "root": {
+        "handlers": ["console", "file"],
+        "level": config.log_level,
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console", "file"],
+            "level": config.log_level,
+            "propagate": False,
+        },
+        "main": {
+            "handlers": ["console", "file"],
+            "level": config.log_level,
+            "propagate": False,
+        },
+    },
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { B24Frame } from '@bitrix24/b24jssdk'
 import { ref, reactive, onMounted } from 'vue'
+import { callV3 } from '~/composables/useB24Rest'
 
 const { t, locales: localesI18n, setLocale } = useI18n()
 
@@ -122,8 +123,8 @@ async function doB24UserCurrent() {
   state.b24User.result = ''
   try {
     track('b24_api_call', { 'b24.method': 'user.current', 'ui.path': route.path })
-    const res = await $b24?.callMethod('user.current', {})
-    const data = res?.getData?.() ?? res
+    const res = $b24 ? await callV3($b24, { method: 'user.current', params: {} }) : null
+    const data = (res?.getData?.() ?? res) as any
     const user = Array.isArray(data?.result) ? data.result[0] : data?.result
     setOk(state.b24User, `user.current → ID: ${user?.ID}, name: ${user?.NAME} ${user?.LAST_NAME}`)
   } catch (err) {
@@ -136,8 +137,8 @@ async function doB24StatusList() {
   state.b24Status.result = ''
   try {
     track('b24_api_call', { 'b24.method': 'crm.status.list', 'ui.path': route.path })
-    const res = await $b24?.callMethod('crm.status.list', {})
-    const data = res?.getData?.() ?? res
+    const res = $b24 ? await callV3($b24, { method: 'crm.status.list', params: {} }) : null
+    const data = (res?.getData?.() ?? res) as any
     const count = Array.isArray(data?.result) ? data.result.length : '?'
     setOk(state.b24Status, `crm.status.list → ${count} статусов`)
   } catch (err) {
@@ -150,7 +151,7 @@ async function doB24PlacementInfo() {
   state.b24Placement.result = ''
   try {
     track('b24_api_call', { 'b24.method': 'placement.info', 'ui.path': route.path })
-    const placement = $b24?.placement?.title ?? 'n/a'
+    const placement = $b24?.placement?.placement ?? 'n/a'
     const options   = JSON.stringify($b24?.placement?.options ?? {})
     setOk(state.b24Placement, `placement: ${placement}, options: ${options}`)
   } catch (err) {

@@ -186,6 +186,54 @@ BUILD_TARGET установить в `production` - для сборки фрон
 DJANGO_SUPERUSER_USERNAME - имя суперпользователя Django в случае backend на Python
 DJANGO_SUPERUSER_EMAIL - email суперпользователя Django.
 DJANGO_SUPERUSER_PASSWORD - пароль суперпользователя Django.
+LOG_LEVEL - уровень логирования Python backend (`DEBUG`, `INFO`, `WARNING`, `ERROR`)
+LOG_FILE - путь до файла логов Python backend внутри контейнера (по умолчанию `/var/log/python/app.log`)
+BUGSNAG_API_KEY - API key для backend Bugsnag (Python/Django)
+BUGSNAG_UPLOAD_API_KEY - Upload API key для загрузки sourcemaps/symbols через Bugsnag Upload API/CLI
+BUGSNAG_RELEASE_STAGE - окружение backend Bugsnag (`development`/`staging`/`production`)
+NUXT_PUBLIC_BUGSNAG_API_KEY - API key для frontend Bugsnag
+NUXT_PUBLIC_BUGSNAG_RELEASE_STAGE - окружение frontend Bugsnag
+
+### Логи (рекомендуемый режим)
+
+Python backend пишет структурированные JSON-логи одновременно:
+- в stdout контейнера (удобно для `docker compose logs`)
+- в файл `logs/python/app.log` на хосте (через volume)
+
+Команды для просмотра:
+
+```bash
+# Все живые логи backend контейнера
+docker compose logs -f api-python
+
+# Файл логов на хосте
+tail -f logs/python/app.log
+```
+
+### Корреляция Frontend ↔ Backend
+
+- Каждый запрос frontend к API отправляется с `X-Request-ID`.
+- Backend добавляет `X-Request-ID` в ответ и пишет его в JSON-логи (`request_id`).
+- Глобальные ошибки браузера (`window.error`, `unhandledrejection`) отправляются на `POST /api/client-log` и также попадают в backend-логи.
+
+Пример поиска одной цепочки:
+
+```bash
+grep '"request_id":"<ID>"' logs/python/app.log
+```
+
+### Проверка install-flow (повторяемость)
+
+После перезапуска окружения прогоните:
+
+```bash
+make install-flow-check URL=https://<your-cloudpub-domain>
+```
+
+Скрипт проверяет:
+- `HEAD /install == 200`
+- `GET /install?... == 200`
+- `POST /install?...` возвращает ожидаемый код (`200/302/400`, но не `500`)
 
 ## 🛠️ Технологический стек
 

@@ -1,4 +1,4 @@
-.PHONY: help dev-init create-version delete-version dev-front dev-php dev-python dev-node prod-php prod-python prod-node status ps down down-all logs logs-nginxproxy clean composer-install composer-update composer-dumpautoload composer db-create db-migrate db-migrate-create db-schema-update db-schema-validate queue-up queue-down test-telemetry test-telemetry-null test-telemetry-real test-telemetry-config test-telemetry-factory test-telemetry-di test-telemetry-integration test-telemetry-profiles test-telemetry-attribute-groups test-telemetry-filtering test-telemetry-monolog test-telemetry-monolog-e2e test-telemetry-profiles-e2e test-telemetry-e2e test-telemetry-app-events test-telemetry-app-lifecycle test-telemetry-ui-events test-telemetry-action-events test-telemetry-api-calls test-telemetry-error-tracking test-telemetry-session-context test-telemetry-frontend-events test-telemetry-frontend-e2e
+.PHONY: help dev-init create-version delete-version dev-front dev-php dev-python dev-node prod-php prod-python prod-node status ps down down-all logs logs-nginxproxy clean composer-install composer-update composer-dumpautoload composer db-create db-migrate db-migrate-create db-schema-update db-schema-validate queue-up queue-down install-flow-check test-telemetry test-telemetry-null test-telemetry-real test-telemetry-config test-telemetry-factory test-telemetry-di test-telemetry-integration test-telemetry-profiles test-telemetry-attribute-groups test-telemetry-filtering test-telemetry-monolog test-telemetry-monolog-e2e test-telemetry-profiles-e2e test-telemetry-e2e test-telemetry-app-events test-telemetry-app-lifecycle test-telemetry-ui-events test-telemetry-action-events test-telemetry-api-calls test-telemetry-error-tracking test-telemetry-session-context test-telemetry-frontend-events test-telemetry-frontend-e2e
 
 # Variables
 DOCKER_COMPOSE = docker-compose
@@ -57,6 +57,7 @@ help: ## Show this help message
 	@echo "  security-tests    Run orchestrated security test suite"
 	@echo ""
 	@echo "🧪 Testing:"
+	@echo "  install-flow-check          Verify GET/HEAD/POST /install flow by URL"
 	@echo "  test-telemetry              Run all telemetry tests"
 	@echo "  test-telemetry-null         Run NullTelemetryService tests"
 	@echo "  test-telemetry-real         Run RealTelemetryService tests"
@@ -180,6 +181,11 @@ security-tests:
 	@./scripts/security-tests.sh $(SECURITY_TESTS_ARGS)
 
 # Telemetry Testing
+.PHONY: install-flow-check
+install-flow-check:
+	@test -n "$(URL)" || (echo "Usage: make install-flow-check URL=https://<cloudpub-domain>"; exit 1)
+	@./scripts/check-install-flow.sh $(URL)
+
 .PHONY: test-telemetry
 test-telemetry: ## Run all telemetry tests
 	COMPOSE_PROFILES=php-cli $(DOCKER_COMPOSE) run --workdir /var/www php-cli vendor/bin/phpunit --configuration phpunit.xml.dist --testsuite telemetry-all

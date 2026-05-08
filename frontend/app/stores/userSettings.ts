@@ -1,4 +1,5 @@
 import type { B24Frame } from '@bitrix24/b24jssdk'
+import { callV3 } from '~/composables/useB24Rest'
 
 /**
  * Some data for user
@@ -50,12 +51,12 @@ export const useUserSettingsStore = defineStore(
         return
       }
 
-      return $b24.callMethod(
-        'user.option.set',
-        {
+      return callV3($b24, {
+        method: 'user.option.set',
+        params: {
           configSettings: { ...configSettings }
         }
-      )
+      })
     }
 
     // endregion ////

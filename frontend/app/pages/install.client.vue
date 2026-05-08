@@ -6,6 +6,7 @@ import { ref, onMounted } from 'vue'
 import { sleepAction } from '~/utils/sleep'
 import { withoutTrailingSlash } from 'ufo'
 import Logo from '~/components/Logo.vue'
+import { callV3 } from '~/composables/useB24Rest'
 
 const { t, locales: localesI18n, setLocale } = useI18n()
 
@@ -38,6 +39,37 @@ const progressColor = ref<ProgressProps['color']>('air-primary')
 const progressValue = ref<null | number>(null)
 
 const apiStore = useApiStore()
+type InitData = {
+  appInfo: {
+    ID: number
+    CODE: string
+    VERSION: string
+    STATUS: string
+    LICENSE: string
+    LICENSE_FAMILY: string
+    INSTALLED: boolean
+  }
+  profile: {
+    ID: number
+    ADMIN: boolean
+    LAST_NAME?: string
+    NAME?: string
+  }
+  userFieldTypeList: {
+    USER_TYPE_ID: string
+    HANDLER: string
+    TITLE: string
+    DESCRIPTION: string
+  }[]
+  placementList: {
+    placement: string
+    userId: number
+    handler: string
+    options: Record<string, unknown> | null
+    title: string
+    description: string
+  }[]
+}
 // endregion ////
 
 // region Steps ////
@@ -110,31 +142,13 @@ const steps = ref<Record<string, IStep>>({
 
       // Всегда делаем unbind если placement существует, затем bind с новым handler
       if (exists) {
-        await $b24.callBatch([
-          {
-            method: 'placement.unbind',
-            params: {
-              PLACEMENT: key.placement
-            }
-          },
-          {
-            method: 'placement.bind',
-            params: {
-              PLACEMENT: key.placement,
-              HANDLER: key.handler,
-              TITLE: '[demo] Some Tab',
-              OPTIONS: {
-                errorHandlerUrl: `${appUrl}/handler/background-some-problem`
-              }
-            }
+        await callV3($b24, {
+          method: 'placement.unbind',
+          params: {
+            PLACEMENT: key.placement
           }
-        ])
-
-        return
-      }
-
-      await $b24.callBatch([
-        {
+        })
+        await callV3($b24, {
           method: 'placement.bind',
           params: {
             PLACEMENT: key.placement,
@@ -144,8 +158,22 @@ const steps = ref<Record<string, IStep>>({
               errorHandlerUrl: `${appUrl}/handler/background-some-problem`
             }
           }
+        })
+
+        return
+      }
+
+      await callV3($b24, {
+        method: 'placement.bind',
+        params: {
+          PLACEMENT: key.placement,
+          HANDLER: key.handler,
+          TITLE: '[demo] Some Tab',
+          OPTIONS: {
+            errorHandlerUrl: `${appUrl}/handler/background-some-problem`
+          }
         }
-      ])
+      })
     }
   },
   userFields: {
@@ -165,27 +193,8 @@ const steps = ref<Record<string, IStep>>({
       })
 
       if (exists) {
-        await $b24.callBatch([
-          {
-            method: 'userfieldtype.update',
-            params: {
-              USER_TYPE_ID: typeId,
-              HANDLER: `${appUrl}/handler/uf.demo`,
-              TITLE: `[${import.meta.dev ? 'dev' : 'prod'}] Some Type`,
-              DESCRIPTION: `Some Description`,
-              OPTIONS: {
-                height: 105
-              }
-            }
-          }
-        ], false)
-
-        return
-      }
-
-      await $b24.callBatch([
-        {
-          method: 'userfieldtype.add',
+        await callV3($b24, {
+          method: 'userfieldtype.update',
           params: {
             USER_TYPE_ID: typeId,
             HANDLER: `${appUrl}/handler/uf.demo`,
@@ -195,8 +204,23 @@ const steps = ref<Record<string, IStep>>({
               height: 105
             }
           }
+        })
+
+        return
+      }
+
+      await callV3($b24, {
+        method: 'userfieldtype.add',
+        params: {
+          USER_TYPE_ID: typeId,
+          HANDLER: `${appUrl}/handler/uf.demo`,
+          TITLE: `[${import.meta.dev ? 'dev' : 'prod'}] Some Type`,
+          DESCRIPTION: `Some Description`,
+          OPTIONS: {
+            height: 105
+          }
         }
-      ], false)
+      })
     }
   },
   // crm: {
@@ -222,12 +246,13 @@ const steps = ref<Record<string, IStep>>({
       if(authData === false) {
         throw new Error('Some problem with auth. See App logic')
       }
+      const initData = (steps.value.init?.data ?? {}) as InitData
 
       await apiStore.postInstall({
         DOMAIN: withoutTrailingSlash(authData.domain).replace('https://', '').replace('http://', ''),
         PROTOCOL: authData.domain.includes('https://') ? 1 : 0,
-        LICENSE: steps.value.init?.data?.appInfo.LICENSE,
-        LICENSE_FAMILY: steps.value.init?.data?.appInfo.LICENSE_FAMILY,
+        LICENSE: initData.appInfo?.LICENSE,
+        LICENSE_FAMILY: initData.appInfo?.LICENSE_FAMILY,
         LANG: $b24.getLang(),
         APP_SID: $b24.getAppSid(),
         AUTH_ID: authData.access_token,
@@ -235,12 +260,12 @@ const steps = ref<Record<string, IStep>>({
         REFRESH_ID: authData.refresh_token,
         REFRESH_TOKEN: authData.refresh_token,
         member_id: authData.member_id,
-        user_id: Number(steps.value.init?.data?.profile.ID),
-        status: steps.value.init?.data?.appInfo.STATUS,
-        appVersion: Number(steps.value.init?.data?.appInfo.VERSION),
-        appCode: steps.value.init?.data?.appInfo.CODE,
-        appId: Number(steps.value.init?.data?.appInfo.ID),
-        PLACEMENT: $b24.placement.title,
+        user_id: Number(initData.profile?.ID),
+        status: initData.appInfo?.STATUS,
+        appVersion: Number(initData.appInfo?.VERSION),
+        appCode: initData.appInfo?.CODE,
+        appId: Number(initData.appInfo?.ID),
+        PLACEMENT: $b24.placement.placement,
         PLACEMENT_OPTIONS: $b24.placement.options
       })
     }
@@ -256,44 +281,19 @@ const stepCode = ref<string>('init' as const)
 // region Actions ////
 async function makeInit(): Promise<void> {
   if (steps.value.init) {
-    const response = await $b24.callBatch({
-      appInfo: { method: 'app.info' },
-      profile: { method: 'profile' },
-      userFieldTypeList: { method: 'userfieldtype.list' },
-      placementList: { method: 'placement.get' }
-    })
+    const [appInfoRes, profileRes, userFieldTypeListRes, placementListRes] = await Promise.all([
+      callV3($b24, { method: 'app.info' }),
+      callV3($b24, { method: 'profile' }),
+      callV3($b24, { method: 'userfieldtype.list' }),
+      callV3($b24, { method: 'placement.get' })
+    ])
 
-    steps.value.init.data = response.getData() as {
-      appInfo: {
-        ID: number
-        CODE: string
-        VERSION: string
-        STATUS: string
-        LICENSE: string
-        LICENSE_FAMILY: string
-        INSTALLED: boolean
-      },
-      profile: {
-        ID: number
-        ADMIN: boolean
-        LAST_NAME?: string
-        NAME?: string
-      }
-      userFieldTypeList: {
-        USER_TYPE_ID: string
-        HANDLER: string
-        TITLE: string
-        DESCRIPTION: string
-      }[]
-      placementList: {
-        placement: string
-        userId: number
-        handler: string
-        options: Record<string, unknown> | null
-        title: string
-        description: string
-      }[]
-    }
+    steps.value.init.data = {
+      appInfo: (appInfoRes.getData() as any)?.result ?? {},
+      profile: (profileRes.getData() as any)?.result ?? {},
+      userFieldTypeList: (userFieldTypeListRes.getData() as any)?.result ?? [],
+      placementList: (placementListRes.getData() as any)?.result ?? []
+    } as InitData
   }
 }
 

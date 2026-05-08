@@ -1,8 +1,9 @@
 import {computed, type ComputedRef, ref} from "vue";
-import { LoggerBrowser, AjaxError, LoadDataType, useB24Helper } from '@bitrix24/b24jssdk'
+import { AjaxError, LoadDataType, useB24Helper } from '@bitrix24/b24jssdk'
 import type { B24Frame } from '@bitrix24/b24jssdk'
 import type { Locale } from 'vue-i18n'
 import type { LocaleObject } from '@nuxtjs/i18n'
+import { createLogger } from '~/utils/logger'
 
 export interface ProcessErrorData {
   description?: string
@@ -19,15 +20,26 @@ const isInitB24Helper = ref(false)
 
 const moduleId = 'main'
 
+function safeSummary(value: unknown): string {
+  try {
+    if (value === null || typeof value === 'undefined') return 'null'
+    if (typeof value === 'string') return value
+    if (typeof value === 'number' || typeof value === 'boolean') return String(value)
+    if (value instanceof Map) return `Map(size=${value.size})`
+    if (Array.isArray(value)) return `Array(len=${value.length})`
+    if (typeof value === 'object') return `Object(keys=${Object.keys(value as Record<string, unknown>).length})`
+    return typeof value
+  } catch {
+    return 'unserializable'
+  }
+}
+
 /**
  * Composable handling application initialization
  * Coordinates data loading via batch request
  */
 export const useAppInit = (loggerTitle?: string) => {
-  const $logger = LoggerBrowser.build(
-    loggerTitle ?? 'App',
-    import.meta.dev
-  )
+  const $logger = createLogger(loggerTitle ?? 'App', import.meta.dev)
 
   // Stores
   const appSettings = useAppSettingsStore()
@@ -65,7 +77,12 @@ export const useAppInit = (loggerTitle?: string) => {
       userSettings: getB24Helper().userOptions,
       profileData: getB24Helper().profileInfo,
     }
-    $logger.log('Init data >>', data)
+    $logger.log('Init data summary', {
+      appInfo: safeSummary(data.appInfo?.data),
+      appSettings: safeSummary(data.appSettings?.data),
+      userSettings: safeSummary(data.userSettings?.data),
+      profileData: safeSummary(data.profileData?.data),
+    })
 
     /**
      * @memo This can be used instead of `initB24Helper`
@@ -136,7 +153,10 @@ export const useAppInit = (loggerTitle?: string) => {
       userSettings: getB24Helper().userOptions
     }
 
-    $logger.log('Reload data >>', data)
+    $logger.log('Reload data summary', {
+      appSettings: safeSummary(data.appSettings?.data),
+      userSettings: safeSummary(data.userSettings?.data),
+    })
 
     // Update stores with received data
     appSettings.initFromBatch({
