@@ -74,23 +74,31 @@ def call_b24(method: str, payload: Dict[str, Any]) -> Dict[str, Any]:
     last_error: Optional[Exception] = None
     for m in modes_to_try:
         base = normalize_webhook_base(source, m)
-        endpoint = urllib.parse.urljoin(base, f"{method}.json")
-        data = json.dumps(payload).encode("utf-8")
-        req = urllib.request.Request(
-            endpoint,
-            data=data,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                raw = resp.read().decode("utf-8")
-            body = json.loads(raw)
-            if "error" in body:
-                raise RuntimeError(f"Bitrix24 API error: {body.get('error')} {body.get('error_description', '')}")
-            return body
-        except Exception as exc:  # noqa: BLE001
-            last_error = exc
+        if m == "new":
+            suffixes = [method, f"{method}.json"]
+        elif m == "legacy":
+            suffixes = [f"{method}.json", method]
+        else:
+            suffixes = [method, f"{method}.json"]
+
+        for suffix in suffixes:
+            endpoint = urllib.parse.urljoin(base, suffix)
+            data = json.dumps(payload).encode("utf-8")
+            req = urllib.request.Request(
+                endpoint,
+                data=data,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    raw = resp.read().decode("utf-8")
+                body = json.loads(raw)
+                if "error" in body:
+                    raise RuntimeError(f"Bitrix24 API error: {body.get('error')} {body.get('error_description', '')}")
+                return body
+            except Exception as exc:  # noqa: BLE001
+                last_error = exc
 
     if isinstance(last_error, urllib.error.HTTPError):
         err_raw = last_error.read().decode("utf-8", errors="replace")
@@ -185,6 +193,10 @@ def mk_task_fields(args: argparse.Namespace) -> Dict[str, Any]:
         fields[os.getenv("B24_UF_TECH_CHECKS_FIELD")] = args.tech_checks
     if os.getenv("B24_UF_EVIDENCE_FIELD") and args.evidence:
         fields[os.getenv("B24_UF_EVIDENCE_FIELD")] = args.evidence
+    if os.getenv("B24_UF_BLOCKER_OWNER_FIELD") and args.blocker_owner:
+        fields[os.getenv("B24_UF_BLOCKER_OWNER_FIELD")] = args.blocker_owner
+    if os.getenv("B24_UF_UNBLOCK_ETA_FIELD") and args.unblock_eta:
+        fields[os.getenv("B24_UF_UNBLOCK_ETA_FIELD")] = args.unblock_eta
     return fields
 
 
@@ -210,6 +222,10 @@ def do_update_status(args: argparse.Namespace) -> int:
         fields[os.getenv("B24_UF_EVIDENCE_FIELD")] = args.evidence
     if args.kr and os.getenv("B24_UF_KR_LINK_FIELD"):
         fields[os.getenv("B24_UF_KR_LINK_FIELD")] = args.kr
+    if args.blocker_owner and os.getenv("B24_UF_BLOCKER_OWNER_FIELD"):
+        fields[os.getenv("B24_UF_BLOCKER_OWNER_FIELD")] = args.blocker_owner
+    if args.unblock_eta and os.getenv("B24_UF_UNBLOCK_ETA_FIELD"):
+        fields[os.getenv("B24_UF_UNBLOCK_ETA_FIELD")] = args.unblock_eta
     result = task_update(int(args.bitrix_task_id), fields)
     print(json.dumps({"task_id": args.bitrix_task_id, "updated": result.get("result")}, ensure_ascii=False))
     return 0
@@ -297,6 +313,8 @@ def build_parser() -> argparse.ArgumentParser:
     task.add_argument("--uat", default="")
     task.add_argument("--tech-checks", default="")
     task.add_argument("--evidence", default="")
+    task.add_argument("--blocker-owner", default="")
+    task.add_argument("--unblock-eta", default="")
     task.set_defaults(func=do_create_task)
 
     status = sub.add_parser("update-status", help="Update Bitrix task status and optional evidence")
@@ -304,6 +322,8 @@ def build_parser() -> argparse.ArgumentParser:
     status.add_argument("--status", required=True, help="Bitrix task STATUS enum")
     status.add_argument("--evidence", default="")
     status.add_argument("--kr", default="")
+    status.add_argument("--blocker-owner", default="")
+    status.add_argument("--unblock-eta", default="")
     status.set_defaults(func=do_update_status)
 
     comment = sub.add_parser("add-comment", help="Add comment to Bitrix task")

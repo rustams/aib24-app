@@ -23,12 +23,34 @@ Every substantial task must keep these links in sync:
 5. Naming must follow `bitrix24-templates/naming-and-hierarchy.md`.
 
 ## Status Mapping
-- Bitrix24 `Planned` <-> Router plan created.
-- Bitrix24 `In Progress` <-> Worker execution ongoing.
-- Bitrix24 `In Review` <-> Integration and checks running.
-- Bitrix24 `UAT` <-> User scenario validation stage.
-- Bitrix24 `Done` <-> All quality gates passed.
-- Bitrix24 `Blocked` <-> explicit blocker with owner and ETA.
+Canonical mapping for project group `53`:
+
+| Kanban stage | stageId | Required status | Status meaning |
+|---|---:|---:|---|
+| Backlog | 107 | 2 | Waiting |
+| Planned | 97 | 2 | Waiting |
+| In Progress | 99 | 3 | In progress |
+| In Review | 103 | 3 | In progress |
+| UAT | 105 | 3 | In progress |
+| Done | 101 | 5 | Completed |
+| Blocked | 109 | 6 | Deferred/Blocked |
+
+Operational note: stage and status are independent in Bitrix24 and must be set intentionally.
+
+For `Blocked` state, these fields are mandatory:
+- `Blocker owner`
+- `Unblock ETA`
+- blocker reason (comment in task chat)
+
+## Required Transition Sequence
+All substantial tasks must follow this sequence:
+1. `Backlog` -> `Planned` (status `2`)
+2. `Planned` -> `In Progress` (status `3`)
+3. `In Progress` -> `In Review` (status `3`)
+4. `In Review` -> `UAT` (status `3`)
+5. `UAT` -> `Done` (status `5`)
+
+At any point, task may move to `Blocked` with status `6`; resume returns to the relevant active stage with status `3` (or `2` if work not started).
 
 ## Mandatory Update Points
 1. Task creation: fill template fields and KR mapping.
@@ -36,6 +58,9 @@ Every substantial task must keep these links in sync:
 3. Pre-review: attach checks/eval evidence.
 4. Closure: attach completion summary and validation evidence.
 5. Before setting `Done`, publish final execution result message into task chat via `tasks.task.chat.message.send` (wrapper: `make b24-task-result ...`).
+6. For `Blocked`, set blocker owner and unblock ETA custom fields.
+7. For `Blocked`, set status `6` and post blocker reason comment.
+8. For `Done`, set status `5` and ensure quality gates are passed.
 
 ## Cadence
 - Daily: status and blockers refresh.

@@ -6,6 +6,7 @@ Add values to `.env`:
 - `B24_API_MODE` (`auto|new|legacy`, recommended: `auto`)
 - `B24_PROJECT_GROUP_ID`
 - Optional custom field envs (`B24_UF_*`) if you created these fields in tasks.
+  - include blocker fields: `B24_UF_BLOCKER_OWNER_FIELD`, `B24_UF_UNBLOCK_ETA_FIELD`
 
 ## 2) Script
 Main CLI:
@@ -47,6 +48,24 @@ Update status:
 python3 scripts/project-management/bitrix24_pm_sync.py update-status \
   --bitrix-task-id 12346 \
   --status 3
+```
+
+Set blocked metadata while updating status:
+```bash
+python3 scripts/project-management/bitrix24_pm_sync.py update-status \
+  --bitrix-task-id 12346 \
+  --status 6 \
+  --blocker-owner "API Team" \
+  --unblock-eta "2026-05-12"
+```
+
+Equivalent make command:
+```bash
+make b24-update-task-status \
+  BITRIX_TASK_ID=12346 \
+  STATUS=6 \
+  BLOCKER_OWNER="API Team" \
+  UNBLOCK_ETA="2026-05-12"
 ```
 
 Add evidence comment:

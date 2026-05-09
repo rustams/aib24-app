@@ -53,3 +53,8 @@ Task is Done only if:
 - PR/commit:
 - Eval report (`eval/results/...`):
 - ADR (if applicable):
+
+## 9. Blocker Fields (required when status is Blocked)
+- Blocker owner:
+- Unblock ETA:
+- Blocker reason:

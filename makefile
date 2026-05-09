@@ -494,13 +494,13 @@ b24-create-epic:
 	@python3 scripts/project-management/bitrix24_pm_sync.py create-epic --title "$(TITLE)" --description "$(DESCRIPTION)" --task-id "$(TASK_ID)" --kr "$(KR)" --responsible-id "$(RESPONSIBLE_ID)" --deadline "$(DEADLINE)"
 
 b24-create-task:
-	@test -n "$(TITLE)" || (echo "Usage: make b24-create-task TITLE='...' [DESCRIPTION='...'] [TASK_ID='...'] [KR='...'] [PARENT_ID='...'] [RESPONSIBLE_ID='...'] [DEADLINE='...'] [DOD='...'] [UAT='...'] [TECH_CHECKS='...']"; exit 1)
-	@python3 scripts/project-management/bitrix24_pm_sync.py create-task --title "$(TITLE)" --description "$(DESCRIPTION)" --task-id "$(TASK_ID)" --kr "$(KR)" --parent-id "$(PARENT_ID)" --responsible-id "$(RESPONSIBLE_ID)" --deadline "$(DEADLINE)" --dod "$(DOD)" --uat "$(UAT)" --tech-checks "$(TECH_CHECKS)" --evidence "$(EVIDENCE)"
+	@test -n "$(TITLE)" || (echo "Usage: make b24-create-task TITLE='...' [DESCRIPTION='...'] [TASK_ID='...'] [KR='...'] [PARENT_ID='...'] [RESPONSIBLE_ID='...'] [DEADLINE='...'] [DOD='...'] [UAT='...'] [TECH_CHECKS='...'] [BLOCKER_OWNER='...'] [UNBLOCK_ETA='...']"; exit 1)
+	@python3 scripts/project-management/bitrix24_pm_sync.py create-task --title "$(TITLE)" --description "$(DESCRIPTION)" --task-id "$(TASK_ID)" --kr "$(KR)" --parent-id "$(PARENT_ID)" --responsible-id "$(RESPONSIBLE_ID)" --deadline "$(DEADLINE)" --dod "$(DOD)" --uat "$(UAT)" --tech-checks "$(TECH_CHECKS)" --evidence "$(EVIDENCE)" --blocker-owner "$(BLOCKER_OWNER)" --unblock-eta "$(UNBLOCK_ETA)"
 
 b24-update-task-status:
-	@test -n "$(BITRIX_TASK_ID)" || (echo "Usage: make b24-update-task-status BITRIX_TASK_ID=123 STATUS=3 [EVIDENCE='...'] [KR='...']"; exit 1)
-	@test -n "$(STATUS)" || (echo "Usage: make b24-update-task-status BITRIX_TASK_ID=123 STATUS=3 [EVIDENCE='...'] [KR='...']"; exit 1)
-	@python3 scripts/project-management/bitrix24_pm_sync.py update-status --bitrix-task-id "$(BITRIX_TASK_ID)" --status "$(STATUS)" --evidence "$(EVIDENCE)" --kr "$(KR)"
+	@test -n "$(BITRIX_TASK_ID)" || (echo "Usage: make b24-update-task-status BITRIX_TASK_ID=123 STATUS=3 [EVIDENCE='...'] [KR='...'] [BLOCKER_OWNER='...'] [UNBLOCK_ETA='...']"; exit 1)
+	@test -n "$(STATUS)" || (echo "Usage: make b24-update-task-status BITRIX_TASK_ID=123 STATUS=3 [EVIDENCE='...'] [KR='...'] [BLOCKER_OWNER='...'] [UNBLOCK_ETA='...']"; exit 1)
+	@python3 scripts/project-management/bitrix24_pm_sync.py update-status --bitrix-task-id "$(BITRIX_TASK_ID)" --status "$(STATUS)" --evidence "$(EVIDENCE)" --kr "$(KR)" --blocker-owner "$(BLOCKER_OWNER)" --unblock-eta "$(UNBLOCK_ETA)"
 
 b24-task-comment:
 	@test -n "$(BITRIX_TASK_ID)" || (echo "Usage: make b24-task-comment BITRIX_TASK_ID=123 MESSAGE='...'"; exit 1)

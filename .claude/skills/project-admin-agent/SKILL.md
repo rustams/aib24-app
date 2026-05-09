@@ -59,26 +59,42 @@ description: Используй этот skill, когда нужно опера
 1. Создавай/обновляй Task по шаблону.
 2. Соблюдай naming convention: `[TASK N.M] ...` и `[SUBTASK path] ...`.
 3. Для любого non-epic элемента обязательно указывай `PARENT_ID` непосредственного родителя.
-2. Проверяй, что у задачи есть:
+4. Проверяй, что у задачи есть:
    - цель и scope;
    - implementation plan;
    - technical validation;
    - user validation scenario;
    - DoD.
-4. Для substantial task требуй ссылку на `scratch/plans/<date>-<task-id>.md`.
-5. Для передачи в исполнение сформируй `ExecutionRequest` по шаблону coordination.
+5. Для substantial task требуй ссылку на `scratch/plans/<date>-<task-id>.md`.
+6. Для передачи в исполнение сформируй `ExecutionRequest` по шаблону coordination.
 
 ### 4) Sync with Execution
 1. Сопоставляй статусы по `sync-regulation.md`.
 2. Используй `ExecutionUpdate` и `ExecutionClosure` как единственный структурированный канал статуса/evidence от `task-orchestrator`.
 3. Синхронизируй Bitrix24 через CLI `scripts/project-management/bitrix24_pm_sync.py` (или make wrappers `b24-*`).
-4. На этапах review/closure требуй evidence:
+4. Если задача переводится в `Blocked`, обязательно заполни blocker fields: owner и unblock ETA.
+5. На этапах review/closure требуй evidence:
    - checks/eval report;
    - commit/PR link;
    - UAT notes;
    - ADR link (если применимо).
-5. Перед переводом в `Done` требуй финальный результат в чате задачи через `tasks.task.chat.message.send` (wrapper: `b24-task-result`, при недоступности метода допускается fallback в `task.commentitem.add`).
-6. Не переводи задачу в Done без прохождения quality gates.
+6. Перед переводом в `Done` требуй финальный результат в чате задачи через `tasks.task.chat.message.send` (wrapper: `b24-task-result`, при недоступности метода допускается fallback в `task.commentitem.add`).
+7. Не переводи задачу в Done без прохождения quality gates.
+
+### 4.1) Mandatory Stage/Status Pairing
+Используй только эти пары:
+1. `Backlog` -> status `2`
+2. `Planned` -> status `2`
+3. `In Progress` -> status `3`
+4. `In Review` -> status `3`
+5. `UAT` -> status `3`
+6. `Done` -> status `5`
+7. `Blocked` -> status `6`
+
+Для `Blocked` обязательно:
+- заполнить blocker owner;
+- заполнить unblock ETA;
+- добавить blocker reason в комментарий.
 
 ### 5) Progress and Risk Control
 1. Ежедневно обновляй статусы и блокеры.

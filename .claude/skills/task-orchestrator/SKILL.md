@@ -96,6 +96,15 @@ description: Используй этот skill, когда пользовате�
 4. Перед завершением сформируй `final_result_message` для Bitrix24.
 5. Не переводи задачу в завершение без передачи `ExecutionClosure` в `project-admin-agent`.
 
+## Required Status Sequence (Bitrix24)
+При взаимодействии с `project-admin-agent` придерживайся последовательности:
+1. `Backlog/Planned` -> status `2`
+2. `In Progress/In Review/UAT` -> status `3`
+3. `Done` -> status `5`
+4. `Blocked` -> status `6` + blocker metadata (owner, ETA, reason)
+
+Никогда не считай задачу завершённой, пока `project-admin-agent` не зафиксировал stage/status и result message в Bitrix24.
+
 ## Command Shortcuts
 - Инициализация плана: `make agent-plan-init TASK_ID=<task-id>`
 - Базовая оценка: `make agent-eval`
