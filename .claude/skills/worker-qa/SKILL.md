@@ -47,3 +47,10 @@ Set `blocked` when:
 - environment not reproducible;
 - required test data unavailable;
 - acceptance criteria ambiguous.
+
+## Context References (Load On Demand)
+- `instructions/knowledge.md`
+- `instructions/python/code-review.md` (for backend quality checks)
+- `instructions/external/bitrix24/b24jssdk/working-with-the-rest-api/tools-health-check.md`
+- `instructions/external/bitrix24/b24jssdk/working-with-the-rest-api/tools-ping.md`
+- `docs/project-architecture/quality-gates.md`

@@ -48,3 +48,9 @@ Set `blocked` when:
 - missing authoritative source;
 - unresolved contradiction between existing governance docs;
 - unclear ownership for new policy.
+
+## Context References (Load On Demand)
+- `instructions/knowledge.md`
+- `docs/agent-system/context-routing.md`
+- `docs/project-architecture/**`
+- `docs/project-management/**`

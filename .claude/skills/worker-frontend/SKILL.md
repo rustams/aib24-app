@@ -49,3 +49,11 @@ Set `blocked` when:
 - missing API contract or backend dependency;
 - unresolved design requirement;
 - scope conflict or missing permissions.
+
+## Context References (Load On Demand)
+- `instructions/knowledge.md`
+- `instructions/front/settings-page.md` and `instructions/front/selector.md`
+- `instructions/front/knowledge.md`
+- `instructions/external/bitrix24/b24ui/design-system.md`
+- `instructions/external/bitrix24/b24ui/components.md`
+- `instructions/external/bitrix24/b24jssdk/working-with-the-rest-api/call-rest-api-ver3.md` and related v3 call-list docs (when frontend calls B24 REST)

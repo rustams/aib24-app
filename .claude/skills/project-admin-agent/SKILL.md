@@ -35,6 +35,8 @@ description: Используй этот skill, когда нужно опера
 - `templates/coordination/execution-update.template.json`
 - `templates/coordination/execution-closure.template.json`
 - `docs/project-management/process/bitrix24-integration.md`
+- `docs/agent-system/context-routing.md`
+- `docs/agent-system/starter-skill-curation.md`
 
 ## Operating Cycle
 

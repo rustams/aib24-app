@@ -50,3 +50,9 @@ Set `blocked` when:
 - required secret/access absent;
 - scope conflict with another package;
 - ambiguous acceptance criteria.
+
+## Context References (Load On Demand)
+- `instructions/knowledge.md`
+- `instructions/python/code-review.md` (when Python backend changes)
+- `instructions/bitrix24/widget.md` and `instructions/bitrix24/crm-robot.md` (when widgets/robots/events are touched)
+- `instructions/external/bitrix24/b24jssdk/working-with-the-rest-api.md` + `working-with-the-rest-api/*.md` (when REST v3, batch, limiters, frame API are in scope)

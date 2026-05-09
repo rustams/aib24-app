@@ -98,6 +98,13 @@ description: Используй этот skill, когда пользовате�
 ## Task System Compliance
 Оркестратор обязан соблюдать `docs/project-architecture/task-system-rules.md` как обязательный policy-файл.
 
+## Context Routing Policy
+Перед декомпозицией подгружай контекст строго по `docs/agent-system/context-routing.md`:
+1. Всегда загружай `instructions/knowledge.md`.
+2. Выбирай только релевантные профильные группы под текущий пакет.
+3. Для смешанных задач подключай максимум 2 профильные группы.
+4. Не читай все инструкции подряд без необходимости.
+
 ## Coordination Contract
 1. При старте substantial task ожидай входной `ExecutionRequest` по шаблону `templates/coordination/execution-request.template.json`.
 2. Во время работы отправляй `ExecutionUpdate`.
@@ -131,6 +138,8 @@ description: Используй этот skill, когда пользовате�
 ## References
 - `docs/agent-system/playbook.md`
 - `docs/agent-system/runbook.md`
+- `docs/agent-system/context-routing.md`
+- `docs/agent-system/starter-skill-curation.md`
 - `docs/project-architecture/README.md`
 - `docs/project-architecture/execution-model.md`
 - `docs/project-architecture/quality-gates.md`

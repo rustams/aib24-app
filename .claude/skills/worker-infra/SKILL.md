@@ -51,3 +51,10 @@ Set `blocked` when:
 - credentials/secrets missing;
 - required external system unavailable;
 - ambiguous rollback path for risky change.
+
+## Context References (Load On Demand)
+- `instructions/knowledge.md`
+- `instructions/queues/server.md`
+- `instructions/queues/prompt.md`
+- `instructions/queues/python.md` (if python worker stack is involved)
+- README sections: `Аутентификация и безопасность`, `API endpoints`
