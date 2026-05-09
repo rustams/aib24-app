@@ -207,6 +207,15 @@ Skill: `.claude/skills/project-admin-agent/SKILL.md`
 4. Нет скрытых блокеров.
 5. KR impact зафиксирован.
 
+## 13. Локальный maintenance
+
+Периодически (например, раз в 1-2 недели или при заметном росте workspace) очищать runtime-кэши, которые не являются исходным кодом.
+
+Текущий обязательный кандидат:
+1. `frontend/node-compile-cache/` — compile cache Node.js.
+2. Безопасная очистка: `rm -rf frontend/node-compile-cache`
+3. Папка уже в `.gitignore`, в репозиторий не коммитится.
+
 ---
 
 ## Карта ключевых документов
