@@ -12,6 +12,11 @@ export default defineNuxtConfig({
 
   ssr: false,
 
+  experimental: {
+    // Required for stable vite-node socket init in Nuxt 4 dev when SSR is disabled.
+    viteEnvironmentApi: true
+  },
+
   devtools: { enabled: false },
 
   runtimeConfig: {
@@ -22,7 +27,9 @@ export default defineNuxtConfig({
     public: {
       appUrl: '',
       apiUrl: '',
-      telemetryEnabled: ''
+      telemetryEnabled: '',
+      bugsnagApiKey: '',
+      bugsnagReleaseStage: 'development'
     }
   },
 
@@ -49,9 +56,21 @@ export default defineNuxtConfig({
       tailwindcss()
     ],
     server: {
+      headers: {
+        'Cache-Control': 'no-store'
+      },
       proxy: {
         '/api': { target: process.env.SERVER_HOST || 'http://api-need_set:8000', changeOrigin: true }
       }
+    },
+    optimizeDeps: {
+      force: true,
+      include: [
+        '@bitrix24/b24jssdk',
+        '@bugsnag/js',
+        '@bugsnag/plugin-vue',
+        '@bugsnag/browser-performance'
+      ]
     }
   },
 

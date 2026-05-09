@@ -1,11 +1,8 @@
-import { LoggerBrowser } from '@bitrix24/b24jssdk'
 import type { B24Frame } from '@bitrix24/b24jssdk'
 import type { RouteLocationNormalized } from 'vue-router'
+import { createLogger } from '~/utils/logger'
 
-const $logger = LoggerBrowser.build(
-  'middleware:app.page.or.slider.global',
-  import.meta.dev
-)
+const $logger = createLogger('middleware:app.page.or.slider.global', import.meta.dev)
 
 const baseDir = '/'
 
@@ -43,7 +40,9 @@ export default defineNuxtRouteMiddleware(async (
     const { $initializeB24Frame } = useNuxtApp()
     const $b24: B24Frame = await $initializeB24Frame()
 
-    $logger.log('>> placement.options', $b24.placement.options)
+    $logger.log('>> placement.options', {
+      place: $b24.placement.options?.place ?? null
+    })
     if ($b24.placement.options?.place) {
       const optionsPlace: string = $b24.placement.options.place
       let goTo: null | string = null
@@ -63,9 +62,10 @@ export default defineNuxtRouteMiddleware(async (
 
     $logger.log('>> stop')
   } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error)
     const appError = createError({
       statusCode: 404,
-      statusMessage: error?.message || error,
+      statusMessage: message,
       data: { description: 'Problem in middleware' },
       cause: error,
       fatal: true

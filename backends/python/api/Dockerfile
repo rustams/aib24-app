@@ -21,7 +21,7 @@ ENV DJANGO_ENV=development \
 EXPOSE 8000
 CMD ["sh", "-c", "python manage.py makemigrations \
   && python manage.py migrate --noinput \
-  && python manage.py createsuperuser --noinput || true \
+  && python manage.py shell -c \"from django.contrib.auth import get_user_model; U=get_user_model(); u='${DJANGO_SUPERUSER_USERNAME:-admin}'; e='${DJANGO_SUPERUSER_EMAIL:-admin@example.com}'; p='${DJANGO_SUPERUSER_PASSWORD:-admin}'; U.objects.filter(username=u).exists() or U.objects.create_superuser(username=u, email=e, password=p)\" \
   && python manage.py runserver 0.0.0.0:8000"]
 
 # ---------- Production stage ----------
@@ -32,5 +32,5 @@ ENV DJANGO_ENV=production \
 EXPOSE 8000
 CMD ["sh", "-c", "python manage.py makemigrations \
   && python manage.py migrate --noinput \
-  && python manage.py createsuperuser --noinput || true \
+  && python manage.py shell -c \"from django.contrib.auth import get_user_model; U=get_user_model(); u='${DJANGO_SUPERUSER_USERNAME:-admin}'; e='${DJANGO_SUPERUSER_EMAIL:-admin@example.com}'; p='${DJANGO_SUPERUSER_PASSWORD:-admin}'; U.objects.filter(username=u).exists() or U.objects.create_superuser(username=u, email=e, password=p)\" \
   && gunicorn wsgi:application --bind 0.0.0.0:8000"]

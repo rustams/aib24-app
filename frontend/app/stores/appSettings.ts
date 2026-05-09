@@ -1,4 +1,5 @@
 import type { B24Frame, TypeEnumAppStatus } from '@bitrix24/b24jssdk'
+import { callV3 } from '~/composables/useB24Rest'
 
 /**
  * Some info about App
@@ -66,12 +67,12 @@ export const useAppSettingsStore = defineStore(
         return
       }
 
-      return $b24.callMethod(
-        'app.option.set',
-        {
+      return callV3($b24, {
+        method: 'app.option.set',
+        params: {
           configSettings: { ...configSettings }
         }
-      )
+      })
     }
     // endregion ////
 

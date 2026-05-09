@@ -6,6 +6,7 @@ import { useDashboard } from '@bitrix24/b24ui-nuxt/utils/dashboard'
 import { usePageStore } from '~/stores/page'
 import { useUserStore } from '~/stores/user'
 import { useAppSettingsStore } from '~/stores/appSettings'
+import { callV3 } from '~/composables/useB24Rest'
 import { AjaxError } from '@bitrix24/b24jssdk'
 import ListIcon from '@bitrix24/b24icons-vue/main/ListIcon'
 import CloudErrorIcon from '@bitrix24/b24icons-vue/main/CloudErrorIcon'
@@ -111,14 +112,16 @@ async function makeSendPullCommand(command: string, params: Record<string, unkno
       MODULE_ID: moduleId
     })
 
-    await $b24?.callMethod(
-      'pull.application.event.add',
-      {
-        COMMAND: command,
-        PARAMS: params,
-        MODULE_ID: moduleId
-      }
-    )
+    if ($b24) {
+      await callV3($b24, {
+        method: 'pull.application.event.add',
+        params: {
+          COMMAND: command,
+          PARAMS: params,
+          MODULE_ID: moduleId
+        }
+      })
+    }
   } catch (error) {
     processErrorGlobal(error)
   }

@@ -44,6 +44,8 @@ __pycache__/
 .vscode/
 tmp/
 temp/
+.playwright-mcp/
+frontend/node-compile-cache/
 
 # Local env files
 .env
@@ -67,3 +69,11 @@ storage/
 # Legacy typo keep + correct path
 backend/php/vendor
 backends/php/vendor
+
+# Agent system runtime artifacts
+scratch/**
+!scratch/**/.gitkeep
+artifacts/agents/**
+!artifacts/agents/**/.gitkeep
+eval/results/**
+!eval/results/**/.gitkeep

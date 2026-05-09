@@ -8,4 +8,5 @@ urlpatterns = [
     path('api/list', get_list, name='list'),
     path('api/install', install, name='install'),
     path('api/getToken', get_token, name='get_token'),
+    path('api/client-log', client_log, name='client_log'),
 ]

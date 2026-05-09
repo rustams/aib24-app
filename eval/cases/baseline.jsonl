@@ -1,0 +1,3 @@
+{"id":"simple_plan","complexity":"simple","task_type":"ops","expected":{"min_correctness":0.8,"min_completeness":0.8,"max_tool_calls":6}}
+{"id":"multi_step_change","complexity":"medium","task_type":"feature","expected":{"min_correctness":0.75,"min_completeness":0.75,"max_tool_calls":12}}
+{"id":"cross_module_fix","complexity":"complex","task_type":"bug","expected":{"min_correctness":0.7,"min_completeness":0.7,"max_tool_calls":18}}

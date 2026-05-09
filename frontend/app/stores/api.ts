@@ -1,5 +1,6 @@
 import type { B24Frame } from '@bitrix24/b24jssdk'
 import { withoutTrailingSlash } from 'ufo'
+import { createRequestId } from '~/utils/request-id'
 
 export const useApiStore = defineStore(
   'api',
@@ -18,6 +19,11 @@ export const useApiStore = defineStore(
       baseURL: apiUrl,
       headers: {
         'Content-Type': 'application/json'
+      },
+      onRequest({ options }) {
+        const headers = new Headers(options.headers as HeadersInit | undefined)
+        headers.set('X-Request-ID', createRequestId())
+        options.headers = headers
       }
     })
 

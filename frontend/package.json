@@ -14,6 +14,9 @@
     "translate-ui": "tsx tools/translate.ui.ts"
   },
   "dependencies": {
+    "@bugsnag/browser-performance": "^2.3.0",
+    "@bugsnag/js": "^8.7.0",
+    "@bugsnag/plugin-vue": "^8.7.0",
     "@bitrix24/b24icons-vue": "^2.0.7",
     "@bitrix24/b24jssdk-nuxt": "^1.1.0",
     "@bitrix24/b24ui-nuxt": "^2.7.1",

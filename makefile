@@ -1,4 +1,4 @@
-.PHONY: help dev-init create-version delete-version dev-front dev-php dev-python dev-node prod-php prod-python prod-node status ps down down-all logs logs-nginxproxy clean composer-install composer-update composer-dumpautoload composer db-create db-migrate db-migrate-create db-schema-update db-schema-validate queue-up queue-down test-telemetry test-telemetry-null test-telemetry-real test-telemetry-config test-telemetry-factory test-telemetry-di test-telemetry-integration test-telemetry-profiles test-telemetry-attribute-groups test-telemetry-filtering test-telemetry-monolog test-telemetry-monolog-e2e test-telemetry-profiles-e2e test-telemetry-e2e test-telemetry-app-events test-telemetry-app-lifecycle test-telemetry-ui-events test-telemetry-action-events test-telemetry-api-calls test-telemetry-error-tracking test-telemetry-session-context test-telemetry-frontend-events test-telemetry-frontend-e2e
+.PHONY: help dev-init create-version delete-version dev-front dev-php dev-python dev-node prod-php prod-python prod-node status ps down down-all logs logs-nginxproxy clean composer-install composer-update composer-dumpautoload composer db-create db-migrate db-migrate-create db-schema-update db-schema-validate queue-up queue-down install-flow-check test-telemetry test-telemetry-null test-telemetry-real test-telemetry-config test-telemetry-factory test-telemetry-di test-telemetry-integration test-telemetry-profiles test-telemetry-attribute-groups test-telemetry-filtering test-telemetry-monolog test-telemetry-monolog-e2e test-telemetry-profiles-e2e test-telemetry-e2e test-telemetry-app-events test-telemetry-app-lifecycle test-telemetry-ui-events test-telemetry-action-events test-telemetry-api-calls test-telemetry-error-tracking test-telemetry-session-context test-telemetry-frontend-events test-telemetry-frontend-e2e agent-eval agent-plan-init agent-clean-artifacts b24-create-epic b24-create-task b24-update-task-status b24-task-comment b24-task-result b24-task-show b24-task-list
 
 # Variables
 DOCKER_COMPOSE = docker-compose
@@ -57,6 +57,7 @@ help: ## Show this help message
 	@echo "  security-tests    Run orchestrated security test suite"
 	@echo ""
 	@echo "🧪 Testing:"
+	@echo "  install-flow-check          Verify GET/HEAD/POST /install flow by URL"
 	@echo "  test-telemetry              Run all telemetry tests"
 	@echo "  test-telemetry-null         Run NullTelemetryService tests"
 	@echo "  test-telemetry-real         Run RealTelemetryService tests"
@@ -80,6 +81,20 @@ help: ## Show this help message
 	@echo "  test-telemetry-session-context Run session ID propagation tests"
 	@echo "  test-telemetry-frontend-events Run frontend telemetry endpoint tests (Sprint 8)"
 	@echo "  test-telemetry-frontend-e2e  Run frontend telemetry full-flow E2E test (requires b24-ai-starter-otel)"
+	@echo ""
+	@echo "🤖 Agent System:"
+	@echo "  agent-eval        Run agent baseline evaluation"
+	@echo "  agent-plan-init   Create a dated plan file in scratch/plans"
+	@echo "  agent-clean-artifacts Clean runtime agent artifacts"
+	@echo ""
+	@echo "📋 Bitrix24 PM:"
+	@echo "  b24-create-epic   Create Bitrix24 epic task"
+	@echo "  b24-create-task   Create Bitrix24 task"
+	@echo "  b24-update-task-status Update task status"
+	@echo "  b24-task-comment  Add comment to task"
+	@echo "  b24-task-result   Add final result message to task chat"
+	@echo "  b24-task-show     Show task by id"
+	@echo "  b24-task-list     List tasks"
 	@echo ""
 	@echo "💡 Quick start: make dev-init"
 	@echo ""
@@ -180,6 +195,11 @@ security-tests:
 	@./scripts/security-tests.sh $(SECURITY_TESTS_ARGS)
 
 # Telemetry Testing
+.PHONY: install-flow-check
+install-flow-check:
+	@test -n "$(URL)" || (echo "Usage: make install-flow-check URL=https://<cloudpub-domain>"; exit 1)
+	@./scripts/check-install-flow.sh $(URL)
+
 .PHONY: test-telemetry
 test-telemetry: ## Run all telemetry tests
 	COMPOSE_PROFILES=php-cli $(DOCKER_COMPOSE) run --workdir /var/www php-cli vendor/bin/phpunit --configuration phpunit.xml.dist --testsuite telemetry-all
@@ -445,3 +465,56 @@ db-restore:
 	else \
 	  COMPOSE_PROFILES=db-postgres $(DOCKER_COMPOSE) exec -T database-postgres psql -U $${DB_USER:-appuser} $${DB_NAME:-appdb} < $(file); \
 	fi
+
+# Agent system
+agent-eval:
+	@python3 scripts/agent-system/eval_runner.py --cases eval/cases/baseline.jsonl
+
+agent-plan-init:
+	@TASK_ID_VALUE=$${TASK_ID:-general}; \
+	DATE_VALUE=$$(date +%Y%m%d); \
+	PLAN_PATH="scratch/plans/$${DATE_VALUE}-$${TASK_ID_VALUE}.md"; \
+	if [ -f "$$PLAN_PATH" ]; then \
+	  echo "Plan already exists: $$PLAN_PATH"; \
+	else \
+	  cp templates/agent-workflows/router-task-template.md "$$PLAN_PATH"; \
+	  echo "Created: $$PLAN_PATH"; \
+	fi
+
+agent-clean-artifacts:
+	@find scratch/tool_outputs -type f ! -name '.gitkeep' -delete
+	@find scratch/plans -type f ! -name '.gitkeep' -delete
+	@find artifacts/agents -type f ! -name '.gitkeep' -delete
+	@find eval/results -type f ! -name '.gitkeep' -delete
+	@echo "Agent runtime artifacts cleaned"
+
+# Bitrix24 PM integration
+b24-create-epic:
+	@test -n "$(TITLE)" || (echo "Usage: make b24-create-epic TITLE='...' [DESCRIPTION='...'] [TASK_ID='...'] [KR='...'] [RESPONSIBLE_ID='...'] [DEADLINE='...']"; exit 1)
+	@python3 scripts/project-management/bitrix24_pm_sync.py create-epic --title "$(TITLE)" --description "$(DESCRIPTION)" --task-id "$(TASK_ID)" --kr "$(KR)" --responsible-id "$(RESPONSIBLE_ID)" --deadline "$(DEADLINE)"
+
+b24-create-task:
+	@test -n "$(TITLE)" || (echo "Usage: make b24-create-task TITLE='...' [DESCRIPTION='...'] [TASK_ID='...'] [KR='...'] [PARENT_ID='...'] [RESPONSIBLE_ID='...'] [DEADLINE='...'] [DOD='...'] [UAT='...'] [TECH_CHECKS='...'] [BLOCKER_OWNER='...'] [UNBLOCK_ETA='...']"; exit 1)
+	@python3 scripts/project-management/bitrix24_pm_sync.py create-task --title "$(TITLE)" --description "$(DESCRIPTION)" --task-id "$(TASK_ID)" --kr "$(KR)" --parent-id "$(PARENT_ID)" --responsible-id "$(RESPONSIBLE_ID)" --deadline "$(DEADLINE)" --dod "$(DOD)" --uat "$(UAT)" --tech-checks "$(TECH_CHECKS)" --evidence "$(EVIDENCE)" --blocker-owner "$(BLOCKER_OWNER)" --unblock-eta "$(UNBLOCK_ETA)"
+
+b24-update-task-status:
+	@test -n "$(BITRIX_TASK_ID)" || (echo "Usage: make b24-update-task-status BITRIX_TASK_ID=123 STATUS=3 [EVIDENCE='...'] [KR='...'] [BLOCKER_OWNER='...'] [UNBLOCK_ETA='...']"; exit 1)
+	@test -n "$(STATUS)" || (echo "Usage: make b24-update-task-status BITRIX_TASK_ID=123 STATUS=3 [EVIDENCE='...'] [KR='...'] [BLOCKER_OWNER='...'] [UNBLOCK_ETA='...']"; exit 1)
+	@python3 scripts/project-management/bitrix24_pm_sync.py update-status --bitrix-task-id "$(BITRIX_TASK_ID)" --status "$(STATUS)" --evidence "$(EVIDENCE)" --kr "$(KR)" --blocker-owner "$(BLOCKER_OWNER)" --unblock-eta "$(UNBLOCK_ETA)"
+
+b24-task-comment:
+	@test -n "$(BITRIX_TASK_ID)" || (echo "Usage: make b24-task-comment BITRIX_TASK_ID=123 MESSAGE='...'"; exit 1)
+	@test -n "$(MESSAGE)" || (echo "Usage: make b24-task-comment BITRIX_TASK_ID=123 MESSAGE='...'"; exit 1)
+	@python3 scripts/project-management/bitrix24_pm_sync.py add-comment --bitrix-task-id "$(BITRIX_TASK_ID)" --message "$(MESSAGE)"
+
+b24-task-result:
+	@test -n "$(BITRIX_TASK_ID)" || (echo "Usage: make b24-task-result BITRIX_TASK_ID=123 MESSAGE='final result summary'"; exit 1)
+	@test -n "$(MESSAGE)" || (echo "Usage: make b24-task-result BITRIX_TASK_ID=123 MESSAGE='final result summary'"; exit 1)
+	@python3 scripts/project-management/bitrix24_pm_sync.py add-result --bitrix-task-id "$(BITRIX_TASK_ID)" --message "$(MESSAGE)"
+
+b24-task-show:
+	@test -n "$(BITRIX_TASK_ID)" || (echo "Usage: make b24-task-show BITRIX_TASK_ID=123"; exit 1)
+	@python3 scripts/project-management/bitrix24_pm_sync.py show-task --bitrix-task-id "$(BITRIX_TASK_ID)"
+
+b24-task-list:
+	@python3 scripts/project-management/bitrix24_pm_sync.py list-tasks --group-id "$(GROUP_ID)" --status "$(STATUS)"

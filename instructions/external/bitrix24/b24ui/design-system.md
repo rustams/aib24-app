@@ -1,0 +1,71 @@
+---
+title: "Design System"
+description: "Bitrix24 UI's design system uses Tailwind CSS for simple theming and easy customization."
+canonical_url: "https://bitrix24.github.io/b24ui/docs/getting-started/theme/design-system"
+last_updated: "2026-05-09"
+---
+# Design System
+
+> Bitrix24 UI's design system uses Tailwind CSS for simple theming and easy customization.
+
+> [!WARNING]
+> We are still updating this page. Some data may be missing here — we will complete it shortly.
+
+## Tailwind CSS
+
+Tailwind CSS uses a CSS-first configuration, letting you define your design tokens with the [`@theme`](https://tailwindcss.com/docs/functions-and-directives#theme-directive) directive directly in your CSS. This makes your theme portable, maintainable and easy to customize.
+
+```css [app/assets/css/main.css]
+@import "tailwindcss";
+@import "@bitrix24/b24ui-nuxt";
+
+@theme {
+  /* Your custom design tokens go here */
+}
+```
+
+> [!NOTE]
+> See: https://tailwindcss.com/docs/theme/
+> Check the Tailwind CSS documentation for all available theme variable customization options.
+
+### Breakpoints
+
+Use the `--breakpoint-*` theme variables to [customize your breakpoints](https://tailwindcss.com/docs/responsive-design#customizing-your-theme).
+
+```css [app/assets/css/main.css]
+@import "tailwindcss";
+@import "@bitrix24/b24ui-nuxt";
+
+@theme {
+  --breakpoint-3xl: 1920px;
+  --breakpoint-4xl: 2560px;
+  --breakpoint-5xl: 3840px;
+}
+```
+
+### Semantic colors
+
+| Color | Purpose |
+| --- | --- |
+| **Primary** | **High-emphasis elements and core states** |
+| air-primary | Main CTAs, active states, and primary branding |
+| air-primary-success | Positive outcomes, completed tasks, and success messages |
+| air-primary-alert | Critical errors, destructive actions, and high-priority alerts |
+| air-primary-copilot | Dedicated accents for AI features and assistant interactions |
+| air-primary-warning | Cautions, status delays, and items requiring attention |
+| **Secondary** | **Medium-emphasis and functional support** |
+| air-secondary | Secondary actions, alternative buttons, and UI backgrounds |
+| air-secondary-alert | Subtle error states or non-critical destructive feedback |
+| air-secondary-accent | General informational highlights and system notifications |
+| air-secondary-accent-1 | Additional coding for categorization or data visualization |
+| air-secondary-accent-2 | Secondary coding for visual grouping and variety |
+| air-secondary-no-accent | Neutral functional states without specific color meaning |
+| **Tertiary & Utility** | **Low-emphasis and specialized use cases** |
+| air-tertiary-accent | Subtle interactive states and faint background highlights |
+| air-tertiary-no-accent | Borders, secondary text, and low-visibility dividers |
+| air-selection | Selection states, focus indicators, and highlighted items |
+| air-boost | High-impact marketing highlights and attention-grabbing features |
+
+## Sitemap
+
+See the full [sitemap](/b24ui/sitemap.md) for all pages.
