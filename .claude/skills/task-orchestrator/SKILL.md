@@ -60,6 +60,10 @@ description: Используй этот skill, когда пользовате�
 1. Запусти проектные проверки, релевантные задаче.
 2. Запусти baseline eval: `make agent-eval`.
 3. Зафиксируй путь к отчёту в `eval/results/`.
+4. Для задач, затрагивающих API/frontend integration/ops, проверь observability по `instructions/bitrix24/logging-and-observability.md`:
+   - есть воспроизводимые шаги чтения логов;
+   - есть корреляция `request_id` где применимо;
+   - нет утечки секретов в логах.
 
 ### 6) Memory Update
 1. Временные выводы добавляй в `memory/ephemeral/`.
@@ -140,6 +144,7 @@ description: Используй этот skill, когда пользовате�
 - `docs/agent-system/runbook.md`
 - `docs/agent-system/context-routing.md`
 - `docs/agent-system/starter-skill-curation.md`
+- `instructions/bitrix24/logging-and-observability.md`
 - `docs/project-architecture/README.md`
 - `docs/project-architecture/execution-model.md`
 - `docs/project-architecture/quality-gates.md`

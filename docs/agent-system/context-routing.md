@@ -20,6 +20,7 @@
 - `instructions/bitrix24/widget.md`
 - `instructions/bitrix24/crm-robot.md`
 - `instructions/bitrix24/mcp.md`
+- `instructions/bitrix24/logging-and-observability.md`
 - `instructions/external/bitrix24/b24jssdk/working-with-the-rest-api.md`
 - `instructions/external/bitrix24/b24jssdk/working-with-the-rest-api/*.md`
 

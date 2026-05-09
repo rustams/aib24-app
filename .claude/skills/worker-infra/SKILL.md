@@ -36,6 +36,10 @@ Never change files outside assigned `write_scope`.
 ## Required Checks
 - Выполни релевантные команды проверки (конфиг/скрипт/команда запуска).
 - Зафиксируй точные команды и результат.
+- Для ops/runtime изменений проверь workflow из `instructions/bitrix24/logging-and-observability.md`:
+  - контейнерные логи читаются;
+  - файл логов доступен;
+  - install flow smoke воспроизводим.
 
 ## Output Format
 Use `templates/agent-workflows/worker-result-template.md` with:
@@ -57,4 +61,5 @@ Set `blocked` when:
 - `instructions/queues/server.md`
 - `instructions/queues/prompt.md`
 - `instructions/queues/python.md` (if python worker stack is involved)
+- `instructions/bitrix24/logging-and-observability.md`
 - README sections: `Аутентификация и безопасность`, `API endpoints`

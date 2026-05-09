@@ -34,6 +34,10 @@ Never change files outside assigned `write_scope`.
 ## Required Checks
 - Запусти релевантные backend checks/tests для пакета.
 - Если проверки не прошли, не скрывай ошибки.
+- Для интеграционных endpoint-изменений зафиксируй observability-check:
+  - как смотреть backend JSON-логи;
+  - есть ли `request_id`;
+  - нет ли секретов в логах.
 
 ## Output Format
 Use `templates/agent-workflows/worker-result-template.md` with:
@@ -55,4 +59,5 @@ Set `blocked` when:
 - `instructions/knowledge.md`
 - `instructions/python/code-review.md` (when Python backend changes)
 - `instructions/bitrix24/widget.md` and `instructions/bitrix24/crm-robot.md` (when widgets/robots/events are touched)
+- `instructions/bitrix24/logging-and-observability.md` (when endpoint/install/integration behavior changes)
 - `instructions/external/bitrix24/b24jssdk/working-with-the-rest-api.md` + `working-with-the-rest-api/*.md` (when REST v3, batch, limiters, frame API are in scope)

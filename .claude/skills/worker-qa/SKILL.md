@@ -32,6 +32,10 @@ Primary scope:
 ## Required Checks
 - Выполни тесты/валидации из package requirements.
 - Прогони baseline eval, если это в пакете/интеграционном шаге.
+- Для задач с интеграциями/установкой проверь observability-минимум:
+  - что есть шаги поиска логов;
+  - что ошибка воспроизводится с evidence;
+  - что собран `request_id`/Bugsnag контекст (если применимо).
 
 ## Output Format
 Use `templates/agent-workflows/worker-result-template.md` with:
@@ -54,3 +58,4 @@ Set `blocked` when:
 - `instructions/external/bitrix24/b24jssdk/working-with-the-rest-api/tools-health-check.md`
 - `instructions/external/bitrix24/b24jssdk/working-with-the-rest-api/tools-ping.md`
 - `docs/project-architecture/quality-gates.md`
+- `instructions/bitrix24/logging-and-observability.md`

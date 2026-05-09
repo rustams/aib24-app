@@ -37,6 +37,7 @@ description: Используй этот skill, когда нужно опера
 - `docs/project-management/process/bitrix24-integration.md`
 - `docs/agent-system/context-routing.md`
 - `docs/agent-system/starter-skill-curation.md`
+- `instructions/bitrix24/logging-and-observability.md`
 
 ## Operating Cycle
 
@@ -80,6 +81,7 @@ description: Используй этот skill, когда нужно опера
    - commit/PR link;
    - UAT notes;
    - ADR link (если применимо).
+   - observability evidence (логи/`request_id`/Bugsnag, если задача затрагивает интеграции или install flow).
 6. Перед переводом в `Done` требуй финальный результат в чате задачи через `tasks.task.chat.message.send` (wrapper: `b24-task-result`, при недоступности метода допускается fallback в `task.commentitem.add`).
 7. Не переводи задачу в Done без прохождения quality gates.
 
