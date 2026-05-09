@@ -1,4 +1,4 @@
-.PHONY: help dev-init create-version delete-version dev-front dev-php dev-python dev-node prod-php prod-python prod-node status ps down down-all logs logs-nginxproxy clean composer-install composer-update composer-dumpautoload composer db-create db-migrate db-migrate-create db-schema-update db-schema-validate queue-up queue-down install-flow-check test-telemetry test-telemetry-null test-telemetry-real test-telemetry-config test-telemetry-factory test-telemetry-di test-telemetry-integration test-telemetry-profiles test-telemetry-attribute-groups test-telemetry-filtering test-telemetry-monolog test-telemetry-monolog-e2e test-telemetry-profiles-e2e test-telemetry-e2e test-telemetry-app-events test-telemetry-app-lifecycle test-telemetry-ui-events test-telemetry-action-events test-telemetry-api-calls test-telemetry-error-tracking test-telemetry-session-context test-telemetry-frontend-events test-telemetry-frontend-e2e agent-eval agent-plan-init agent-clean-artifacts b24-create-epic b24-create-task b24-update-task-status b24-task-comment b24-task-result b24-task-show b24-task-list
+.PHONY: help dev-init create-version delete-version dev-front dev-php dev-python dev-node prod-php prod-python prod-node status ps down down-all logs logs-nginxproxy clean clean-runtime-cache composer-install composer-update composer-dumpautoload composer db-create db-migrate db-migrate-create db-schema-update db-schema-validate queue-up queue-down install-flow-check test-telemetry test-telemetry-null test-telemetry-real test-telemetry-config test-telemetry-factory test-telemetry-di test-telemetry-integration test-telemetry-profiles test-telemetry-attribute-groups test-telemetry-filtering test-telemetry-monolog test-telemetry-monolog-e2e test-telemetry-profiles-e2e test-telemetry-e2e test-telemetry-app-events test-telemetry-app-lifecycle test-telemetry-ui-events test-telemetry-action-events test-telemetry-api-calls test-telemetry-error-tracking test-telemetry-session-context test-telemetry-frontend-events test-telemetry-frontend-e2e agent-eval agent-plan-init agent-clean-artifacts b24-create-epic b24-create-task b24-update-task-status b24-task-comment b24-task-result b24-task-show b24-task-list
 
 # Variables
 DOCKER_COMPOSE = docker-compose
@@ -43,6 +43,7 @@ help: ## Show this help message
 	@echo "🧹 Cleanup:"
 	@echo "  down              Stop all containers and remove orphans"
 	@echo "  clean             Complete Docker cleanup (containers, networks, volumes)"
+	@echo "  clean-runtime-cache Clean local runtime caches (safe to delete)"
 	@echo "  down-all          Stop all containers including server compose"
 	@echo ""
 	@echo "📨 Queues:"
@@ -440,6 +441,10 @@ clean:
 	docker network prune -f
 	docker volume prune -f
 	@echo "✓ Очистка завершена"
+
+clean-runtime-cache:
+	@rm -rf frontend/node-compile-cache
+	@echo "Frontend runtime cache cleaned: frontend/node-compile-cache"
 
 logs:
 	$(DOCKER_COMPOSE) logs -f
