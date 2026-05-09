@@ -12,9 +12,19 @@
 2. декомпозировать подзадачи;
 3. выполнить и интегрировать;
 4. прогнать eval;
-5. выдать финальный отчёт.
+5. обновить память, прогресс, риски и ADR (если применимо);
+6. выдать финальный отчёт.
 
 ## Recommended call pattern
 - Указывайте цель и ограничения.
 - Если есть критичные файлы/модули, перечисляйте их.
 - Если нужен конкретный формат результата (PR, changelog, runbook), пишите сразу.
+
+## Governance Coverage
+`task-orchestrator` обязан использовать:
+- `docs/project-architecture/task-system-rules.md`
+- `docs/project-architecture/goals-and-krs.md`
+- `docs/project-architecture/quality-gates.md`
+- `docs/project-architecture/progress-log.md`
+- `docs/project-architecture/risk-register.md`
+- `docs/project-architecture/decisions/`

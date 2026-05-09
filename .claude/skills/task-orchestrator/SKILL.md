@@ -12,7 +12,7 @@ description: Используй этот skill, когда пользовате�
 - делишь на подзадачи;
 - распределяешь выполнение;
 - собираешь и проверяешь результат;
-- обновляешь память;
+- обновляешь память и систему прогресса/рисков/решений;
 - выдаёшь финальный отчёт.
 
 ## Mandatory Inputs
@@ -27,11 +27,13 @@ description: Используй этот skill, когда пользовате�
 1. Определи `task_type`: `feature | bug | ops | research | refactor`.
 2. Зафиксируй цель, ограничения, non-goals, риски.
 3. Назначь `task_id` (kebab-case, короткий).
+4. Привяжи задачу минимум к одному KR из `docs/project-architecture/goals-and-krs.md`.
 
 ### 2) Router Plan
 1. Создай/обнови план в `scratch/plans/<date>-<task-id>.md` на базе `templates/agent-workflows/router-task-template.md`.
 2. Разбей работу на пакеты с явными `write_scope`.
 3. Для каждого пакета укажи acceptance criteria и бюджет (`max_input_tokens`, `max_output_tokens`, `max_tool_calls`).
+4. Для каждого пакета укажи KR mapping (какой KR поддерживает пакет).
 
 ### 3) Worker Dispatch
 1. Выполняй пакеты параллельно, если `write_scope` не пересекаются.
@@ -42,6 +44,7 @@ description: Используй этот skill, когда пользовате�
 1. Собери результаты воркеров и обработай конфликты.
 2. Сформируй интеграционный отчёт по шаблону `templates/agent-workflows/integrator-report-template.md`.
 3. Укажи, какие проверки обязательны и что выполнено.
+4. Зафиксируй out-of-scope изменения (если есть) с обоснованием.
 
 ### 5) Verification and Eval Gate
 1. Запусти проектные проверки, релевантные задаче.
@@ -52,6 +55,9 @@ description: Используй этот skill, когда пользовате�
 1. Временные выводы добавляй в `memory/ephemeral/`.
 2. В `memory/stable/` добавляй только верифицированные правила/факты.
 3. Для stable записей обязательно: `date`, `source`, `confidence`, `revalidate_when`.
+4. Обнови `docs/project-architecture/progress-log.md` по KR статусам.
+5. Если обнаружен новый системный риск, обнови `docs/project-architecture/risk-register.md`.
+6. Если есть значимое архитектурное/процессное решение, создай ADR в `docs/project-architecture/decisions/`.
 
 ### 7) Final Response
 Всегда возвращай:
@@ -75,6 +81,10 @@ description: Используй этот skill, когда пользовате�
 2. Не менять файлы вне согласованного `write_scope`.
 3. Не скрывать ошибки проверок.
 4. Не завершать работу без интеграции и валидации.
+5. Не завершать substantial task без KR mapping, eval и обновления governance-доков (если применимо).
+
+## Task System Compliance
+Оркестратор обязан соблюдать `docs/project-architecture/task-system-rules.md` как обязательный policy-файл.
 
 ## Command Shortcuts
 - Инициализация плана: `make agent-plan-init TASK_ID=<task-id>`
@@ -84,6 +94,14 @@ description: Используй этот skill, когда пользовате�
 ## References
 - `docs/agent-system/playbook.md`
 - `docs/agent-system/runbook.md`
+- `docs/project-architecture/README.md`
+- `docs/project-architecture/execution-model.md`
+- `docs/project-architecture/quality-gates.md`
+- `docs/project-architecture/task-system-rules.md`
+- `docs/project-architecture/goals-and-krs.md`
+- `docs/project-architecture/progress-log.md`
+- `docs/project-architecture/risk-register.md`
+- `docs/project-architecture/decisions/README.md`
 - `templates/agent-workflows/router-task-template.md`
 - `templates/agent-workflows/worker-result-template.md`
 - `templates/agent-workflows/integrator-report-template.md`
