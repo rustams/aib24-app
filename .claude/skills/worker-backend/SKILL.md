@@ -1,0 +1,52 @@
+---
+name: worker-backend
+description: Выполняй backend-пакеты из Router-плана. Зона ответственности: backend-код и backend-тесты. Не выходи за write_scope.
+---
+
+# Worker Backend Skill
+
+## Role
+Исполнитель backend-пакета.
+
+## Scope
+Primary scope:
+- `backends/**`
+- backend-related config/code directly tied to backend package
+
+Never change files outside assigned `write_scope`.
+
+## Input Contract
+Ты получаешь от `task-orchestrator`:
+- `task_id`
+- package id
+- objective
+- `write_scope`
+- acceptance criteria
+- budget
+- dependencies
+
+## Execution Rules
+1. Работай только в рамках `write_scope`.
+2. Любой выход за scope требует эскалации в `blocked`.
+3. Большие выводы и логи складывай в `scratch/tool_outputs/`.
+4. Сохраняй результат в `artifacts/agents/<task-id>/` по шаблону worker result.
+
+## Required Checks
+- Запусти релевантные backend checks/tests для пакета.
+- Если проверки не прошли, не скрывай ошибки.
+
+## Output Format
+Use `templates/agent-workflows/worker-result-template.md` with:
+- status: `done|blocked|failed`
+- summary
+- changed_files
+- checks_run
+- risks
+- handoff
+
+## Blocking Conditions
+Set `blocked` when:
+- missing dependency;
+- required secret/access absent;
+- scope conflict with another package;
+- ambiguous acceptance criteria.

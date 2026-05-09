@@ -12,6 +12,7 @@
 ## Work Packages
 ### package_1
 - owner:
+- assignee_role: worker-backend | worker-frontend | worker-infra | worker-qa | worker-docs
 - write_scope:
 - input:
 - output:
@@ -24,6 +25,7 @@
 
 ### package_2
 - owner:
+- assignee_role: worker-backend | worker-frontend | worker-infra | worker-qa | worker-docs
 - write_scope:
 - input:
 - output:

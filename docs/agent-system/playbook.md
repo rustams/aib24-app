@@ -20,10 +20,30 @@ Router output format:
 - task id
 - objective
 - owner (`worker-1`, `worker-2`, ...)
+- assignee role (`worker-backend|worker-frontend|worker-infra|worker-qa|worker-docs`)
 - write scope (exact files/directories)
 - acceptance criteria
 - budget (`max_input_tokens`, `max_output_tokens`, `max_tool_calls`)
 - risk level
+
+### Worker Role Matrix
+- `worker-backend`: `backends/**`, backend API/domain logic, backend tests.
+- `worker-frontend`: `frontend/**`, UI behavior, frontend integration.
+- `worker-infra`: `docker-compose.yml`, `makefile`, `scripts/**`, deployment/runtime config.
+- `worker-qa`: test plans, validation scenarios, verification commands, regression checks.
+- `worker-docs`: `docs/**`, runbooks, ADR updates, product/engineering documentation.
+
+Assignment rules:
+1. Every package must have `assignee_role`.
+2. One file/module owner per iteration (no overlapping write ownership).
+3. If write scopes overlap, packages must be sequential, not parallel.
+
+Skill mapping:
+1. `worker-backend` -> `.claude/skills/worker-backend/SKILL.md`
+2. `worker-frontend` -> `.claude/skills/worker-frontend/SKILL.md`
+3. `worker-infra` -> `.claude/skills/worker-infra/SKILL.md`
+4. `worker-qa` -> `.claude/skills/worker-qa/SKILL.md`
+5. `worker-docs` -> `.claude/skills/worker-docs/SKILL.md`
 
 ### Workers
 Responsibilities:

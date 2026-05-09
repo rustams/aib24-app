@@ -34,12 +34,21 @@ description: Используй этот skill, когда пользовате�
 2. Разбей работу на пакеты с явными `write_scope`.
 3. Для каждого пакета укажи acceptance criteria и бюджет (`max_input_tokens`, `max_output_tokens`, `max_tool_calls`).
 4. Для каждого пакета укажи KR mapping (какой KR поддерживает пакет).
+5. Для каждого пакета обязательно укажи `assignee_role` из пула:
+   - `worker-backend`
+   - `worker-frontend`
+   - `worker-infra`
+   - `worker-qa`
+   - `worker-docs`
+6. Если `write_scope` пересекается между пакетами, пометь их как sequential.
 
 ### 3) Worker Dispatch
-1. Выполняй пакеты параллельно, если `write_scope` не пересекаются.
-2. Для каждого пакета веди результат по шаблону `templates/agent-workflows/worker-result-template.md`.
-3. Сохраняй результаты в `artifacts/agents/<task-id>/`.
-4. Для коммуникации с `project-admin-agent` публикуй structured update по шаблону `templates/coordination/execution-update.template.json`.
+1. Назначай исполнителя пакета по `assignee_role`.
+2. Выполняй пакеты параллельно только если `write_scope` не пересекаются.
+3. При пересечении `write_scope` выполняй пакеты строго последовательно.
+4. Для каждого пакета веди результат по шаблону `templates/agent-workflows/worker-result-template.md`.
+5. Сохраняй результаты в `artifacts/agents/<task-id>/`.
+6. Для коммуникации с `project-admin-agent` публикуй structured update по шаблону `templates/coordination/execution-update.template.json`.
 
 ### 4) Integration
 1. Собери результаты воркеров и обработай конфликты.
@@ -104,6 +113,15 @@ description: Используй этот skill, когда пользовате�
 4. `Blocked` -> status `6` + blocker metadata (owner, ETA, reason)
 
 Никогда не считай задачу завершённой, пока `project-admin-agent` не зафиксировал stage/status и result message в Bitrix24.
+
+## Worker Assignment Policy
+1. `worker-backend`: backend modules and backend tests.
+2. `worker-frontend`: frontend modules and UI behavior.
+3. `worker-infra`: runtime/deployment/config and automation scripts.
+4. `worker-qa`: test scenarios, regression checks, validation reports.
+5. `worker-docs`: docs/runbooks/ADR updates.
+
+Перед dispatch проверь, что пакет назначен в корректную роль по write scope.
 
 ## Command Shortcuts
 - Инициализация плана: `make agent-plan-init TASK_ID=<task-id>`

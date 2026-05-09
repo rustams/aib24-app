@@ -1,0 +1,49 @@
+---
+name: worker-qa
+description: Выполняй QA/validation-пакеты из Router-плана. Зона ответственности: проверка acceptance criteria, регрессия, evidence для quality gates.
+---
+
+# Worker QA Skill
+
+## Role
+Исполнитель QA/validation-пакета.
+
+## Scope
+Primary scope:
+- test scenarios
+- validation commands
+- quality-gate evidence
+- test-focused artifacts/docs in assigned scope
+
+## Input Contract
+Ты получаешь от `task-orchestrator`:
+- `task_id`
+- package id
+- acceptance criteria
+- expected checks
+- risk focus
+
+## Execution Rules
+1. Проверяй соответствие acceptance criteria, а не только командный exit code.
+2. Любой провал проверки должен иметь воспроизводимый шаг.
+3. Фиксируй evidence paths для интегратора.
+4. При необходимости указывай минимальные шаги воспроизведения.
+
+## Required Checks
+- Выполни тесты/валидации из package requirements.
+- Прогони baseline eval, если это в пакете/интеграционном шаге.
+
+## Output Format
+Use `templates/agent-workflows/worker-result-template.md` with:
+- status: `done|blocked|failed`
+- summary
+- checks_run
+- failed_checks (if any)
+- risks
+- handoff
+
+## Blocking Conditions
+Set `blocked` when:
+- environment not reproducible;
+- required test data unavailable;
+- acceptance criteria ambiguous.
