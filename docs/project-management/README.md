@@ -10,6 +10,7 @@ Management is split into two synchronized layers:
 ## Artifacts
 - `bitrix24-templates/epic-template.md`
 - `bitrix24-templates/task-template.md`
+- `bitrix24-templates/naming-and-hierarchy.md`
 - `process/sync-regulation.md`
 
 ## Core Rule

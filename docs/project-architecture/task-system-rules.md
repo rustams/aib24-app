@@ -21,6 +21,7 @@ These rules are mandatory for substantial tasks.
 1. Relevant tests/checks are mandatory.
 2. `make agent-eval` must run before completion.
 3. Task is blocked from completion if quality gates fail.
+4. Final execution result must be posted to Bitrix24 task chat (`tasks.task.chat.message.send` via `make b24-task-result`).
 
 ## 5. Memory Integration
 1. Ephemeral findings: `memory/ephemeral/`.

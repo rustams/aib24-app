@@ -24,6 +24,7 @@ description: Используй этот skill, когда нужно опера
 Перед работой обязательно прочитай и применяй:
 - `docs/project-management/bitrix24-templates/epic-template.md`
 - `docs/project-management/bitrix24-templates/task-template.md`
+- `docs/project-management/bitrix24-templates/naming-and-hierarchy.md`
 - `docs/project-management/process/sync-regulation.md`
 - `docs/project-architecture/goals-and-krs.md`
 - `docs/project-architecture/quality-gates.md`
@@ -44,24 +45,28 @@ description: Используй этот skill, когда нужно опера
 
 ### 2) Epic Management
 1. Создавай/обновляй Epic по шаблону.
-2. Явно фиксируй:
+2. Соблюдай naming convention: `[EPIC N] ...`.
+3. Epic создаётся только как top-level задача (без parent).
+4. Явно фиксируй:
    - цель этапа;
    - метрики выполнения;
    - user validation;
    - technical validation;
    - definition of done.
-3. Разбивай Epic на задачи с владельцами и сроками.
+5. Разбивай Epic на задачи с владельцами и сроками.
 
 ### 3) Task Management
 1. Создавай/обновляй Task по шаблону.
+2. Соблюдай naming convention: `[TASK N.M] ...` и `[SUBTASK path] ...`.
+3. Для любого non-epic элемента обязательно указывай `PARENT_ID` непосредственного родителя.
 2. Проверяй, что у задачи есть:
    - цель и scope;
    - implementation plan;
    - technical validation;
    - user validation scenario;
    - DoD.
-3. Для substantial task требуй ссылку на `scratch/plans/<date>-<task-id>.md`.
-4. Для передачи в исполнение сформируй `ExecutionRequest` по шаблону coordination.
+4. Для substantial task требуй ссылку на `scratch/plans/<date>-<task-id>.md`.
+5. Для передачи в исполнение сформируй `ExecutionRequest` по шаблону coordination.
 
 ### 4) Sync with Execution
 1. Сопоставляй статусы по `sync-regulation.md`.
@@ -72,7 +77,8 @@ description: Используй этот skill, когда нужно опера
    - commit/PR link;
    - UAT notes;
    - ADR link (если применимо).
-5. Не переводи задачу в Done без прохождения quality gates.
+5. Перед переводом в `Done` требуй финальный результат в чате задачи через `tasks.task.chat.message.send` (wrapper: `b24-task-result`, при недоступности метода допускается fallback в `task.commentitem.add`).
+6. Не переводи задачу в Done без прохождения quality gates.
 
 ### 5) Progress and Risk Control
 1. Ежедневно обновляй статусы и блокеры.
@@ -107,10 +113,12 @@ description: Используй этот skill, когда нужно опера
 2. `create-task`
 3. `update-status`
 4. `add-comment`
-5. `show-task`
-6. `list-tasks`
+5. `add-result`
+6. `show-task`
+7. `list-tasks`
 
 Никогда не закрывай task в Bitrix24 без evidence-ссылок.
+Никогда не закрывай task без финального result-сообщения в задаче; при необходимости вручную отметь комментарий как результат в UI.
 
 ## Escalation Rules
 Немедленно эскалируй PM, если:

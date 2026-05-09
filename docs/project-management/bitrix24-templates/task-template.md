@@ -2,8 +2,10 @@
 
 ## 1. Task Identity
 - Task ID:
-- Task Name:
+- Task Name (must follow `naming-and-hierarchy.md`):
+- Hierarchy Number (`N.M` / `N.M.K` ...):
 - Parent Epic:
+- Parent Bitrix Task ID (immediate parent):
 - Owner:
 - Priority: Low | Medium | High | Critical
 - Due Date:

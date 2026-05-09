@@ -12,6 +12,7 @@ import os
 import sys
 import urllib.parse
 import urllib.request
+import urllib.error
 from typing import Any, Dict, List, Optional
 
 
@@ -37,31 +38,66 @@ def get_required_env(name: str) -> str:
     return value
 
 
-def normalize_webhook_base(url: str) -> str:
+def api_mode() -> str:
+    # new | legacy | auto
+    return os.getenv("B24_API_MODE", "auto").strip().lower()
+
+
+def normalize_webhook_base(url: str, mode: str) -> str:
     base = url.rstrip("/")
-    if not base.endswith("/rest") and "/rest/" not in base:
-        # Expected full incoming webhook endpoint base like:
-        # https://<portal>/rest/<user_id>/<code>/
-        pass
+    if mode == "legacy":
+        return base + "/"
+    if mode == "new":
+        if "/rest/api/" in base:
+            return base + "/"
+        if "/rest/" in base:
+            return base.replace("/rest/", "/rest/api/") + "/"
+        return base + "/"
+
+    # auto: if already new keep it, else prefer new style transformation
+    if "/rest/api/" in base:
+        return base + "/"
+    if "/rest/" in base:
+        return base.replace("/rest/", "/rest/api/") + "/"
     return base + "/"
 
 
 def call_b24(method: str, payload: Dict[str, Any]) -> Dict[str, Any]:
-    base = normalize_webhook_base(get_required_env("B24_WEBHOOK_URL"))
-    endpoint = urllib.parse.urljoin(base, f"{method}.json")
-    data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        endpoint,
-        data=data,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        raw = resp.read().decode("utf-8")
-    body = json.loads(raw)
-    if "error" in body:
-        raise RuntimeError(f"Bitrix24 API error: {body.get('error')} {body.get('error_description', '')}")
-    return body
+    source = get_required_env("B24_WEBHOOK_URL")
+    mode = api_mode()
+    modes_to_try: List[str]
+    if mode == "auto":
+        modes_to_try = ["new", "legacy"]
+    else:
+        modes_to_try = [mode]
+
+    last_error: Optional[Exception] = None
+    for m in modes_to_try:
+        base = normalize_webhook_base(source, m)
+        endpoint = urllib.parse.urljoin(base, f"{method}.json")
+        data = json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(
+            endpoint,
+            data=data,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw = resp.read().decode("utf-8")
+            body = json.loads(raw)
+            if "error" in body:
+                raise RuntimeError(f"Bitrix24 API error: {body.get('error')} {body.get('error_description', '')}")
+            return body
+        except Exception as exc:  # noqa: BLE001
+            last_error = exc
+
+    if isinstance(last_error, urllib.error.HTTPError):
+        err_raw = last_error.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"HTTP {last_error.code} from Bitrix24: {err_raw}") from last_error
+    if last_error:
+        raise RuntimeError(str(last_error)) from last_error
+    raise RuntimeError("Unknown Bitrix24 call failure")
 
 
 def task_add(fields: Dict[str, Any]) -> Dict[str, Any]:
@@ -88,6 +124,22 @@ def task_list(group_id: Optional[int], status: Optional[int]) -> Dict[str, Any]:
 def task_comment_add(task_id: int, message: str) -> Dict[str, Any]:
     return call_b24("task.commentitem.add", {"TASKID": task_id, "fields": {"POST_MESSAGE": message}})
 
+def task_chat_message_send(task_id: int, text: str) -> Dict[str, Any]:
+    return call_b24("tasks.task.chat.message.send", {"fields": {"taskId": task_id, "text": text}})
+
+def user_current() -> Dict[str, Any]:
+    return call_b24("user.current", {})
+
+def resolve_responsible_id(raw: str) -> int:
+    if raw:
+        return int(raw)
+    result = user_current().get("result", [])
+    if isinstance(result, list) and result:
+        return int(result[0]["ID"])
+    if isinstance(result, dict) and result.get("ID"):
+        return int(result["ID"])
+    raise RuntimeError("Unable to resolve responsible user id. Pass --responsible-id explicitly.")
+
 
 def mk_epic_fields(args: argparse.Namespace) -> Dict[str, Any]:
     fields: Dict[str, Any] = {
@@ -95,8 +147,7 @@ def mk_epic_fields(args: argparse.Namespace) -> Dict[str, Any]:
         "DESCRIPTION": args.description or "",
         "GROUP_ID": int(get_required_env("B24_PROJECT_GROUP_ID")),
     }
-    if args.responsible_id:
-        fields["RESPONSIBLE_ID"] = int(args.responsible_id)
+    fields["RESPONSIBLE_ID"] = resolve_responsible_id(args.responsible_id)
     if args.deadline:
         fields["DEADLINE"] = args.deadline
     if args.accomplices:
@@ -116,8 +167,7 @@ def mk_task_fields(args: argparse.Namespace) -> Dict[str, Any]:
         "DESCRIPTION": args.description or "",
         "GROUP_ID": int(get_required_env("B24_PROJECT_GROUP_ID")),
     }
-    if args.responsible_id:
-        fields["RESPONSIBLE_ID"] = int(args.responsible_id)
+    fields["RESPONSIBLE_ID"] = resolve_responsible_id(args.responsible_id)
     if args.deadline:
         fields["DEADLINE"] = args.deadline
     if args.parent_id:
@@ -170,6 +220,43 @@ def do_add_comment(args: argparse.Namespace) -> int:
     print(json.dumps({"task_id": args.bitrix_task_id, "comment_result": result.get("result")}, ensure_ascii=False))
     return 0
 
+def do_add_result(args: argparse.Namespace) -> int:
+    text = args.message.strip()
+    if not text:
+        raise RuntimeError("Empty result message")
+    # Project convention: explicitly mark this as execution result in chat message.
+    payload = f"[RESULT] {text}"
+    try:
+        result = task_chat_message_send(int(args.bitrix_task_id), payload)
+        print(
+            json.dumps(
+                {
+                    "task_id": args.bitrix_task_id,
+                    "result_message_sent": result.get("result"),
+                    "channel": "tasks.task.chat.message.send",
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0
+    except Exception as exc:  # noqa: BLE001
+        # Fallback for portals where the new method is unavailable.
+        if "ERROR_METHOD_NOT_FOUND" not in str(exc):
+            raise
+        legacy = task_comment_add(int(args.bitrix_task_id), payload)
+        print(
+            json.dumps(
+                {
+                    "task_id": args.bitrix_task_id,
+                    "result_message_sent": legacy.get("result"),
+                    "channel": "task.commentitem.add",
+                    "fallback_reason": "tasks.task.chat.message.send not available",
+                },
+                ensure_ascii=False,
+            )
+        )
+    return 0
+
 
 def do_show_task(args: argparse.Namespace) -> int:
     result = task_get(int(args.bitrix_task_id))
@@ -179,7 +266,7 @@ def do_show_task(args: argparse.Namespace) -> int:
 
 def do_list_tasks(args: argparse.Namespace) -> int:
     gid = int(args.group_id) if args.group_id else None
-    status = int(args.status) if args.status is not None else None
+    status = int(args.status) if args.status else None
     result = task_list(gid, status)
     tasks = result.get("result", {}).get("tasks", [])
     print(json.dumps({"count": len(tasks), "tasks": tasks}, ensure_ascii=False, indent=2))
@@ -224,13 +311,18 @@ def build_parser() -> argparse.ArgumentParser:
     comment.add_argument("--message", required=True)
     comment.set_defaults(func=do_add_comment)
 
+    result = sub.add_parser("add-result", help="Add final result message to task chat")
+    result.add_argument("--bitrix-task-id", required=True)
+    result.add_argument("--message", required=True, help="Final result summary to be posted in task chat")
+    result.set_defaults(func=do_add_result)
+
     show = sub.add_parser("show-task", help="Show task by id")
     show.add_argument("--bitrix-task-id", required=True)
     show.set_defaults(func=do_show_task)
 
     ls = sub.add_parser("list-tasks", help="List tasks by group/status")
-    ls.add_argument("--group-id", default="")
-    ls.add_argument("--status", default="")
+    ls.add_argument("--group-id", default=None)
+    ls.add_argument("--status", default=None)
     ls.set_defaults(func=do_list_tasks)
 
     return p

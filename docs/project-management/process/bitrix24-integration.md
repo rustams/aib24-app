@@ -3,6 +3,7 @@
 ## 1) Configure env
 Add values to `.env`:
 - `B24_WEBHOOK_URL`
+- `B24_API_MODE` (`auto|new|legacy`, recommended: `auto`)
 - `B24_PROJECT_GROUP_ID`
 - Optional custom field envs (`B24_UF_*`) if you created these fields in tasks.
 
@@ -23,13 +24,22 @@ python3 scripts/project-management/bitrix24_pm_sync.py create-epic \
 Create task under epic:
 ```bash
 python3 scripts/project-management/bitrix24_pm_sync.py create-task \
-  --title "Implement webhook retries" \
+  --title "[TASK 1.2] Implement webhook retries" \
   --parent-id 12345 \
   --task-id webhook-retries-v1 \
   --kr O2.KR1 \
   --dod "tests passed; uat passed" \
   --uat "User sees successful retry flow" \
   --tech-checks "pytest;make agent-eval"
+```
+
+Create nested subtask under task:
+```bash
+python3 scripts/project-management/bitrix24_pm_sync.py create-task \
+  --title "[SUBTASK 1.2.1] Add retry backoff and jitter" \
+  --parent-id 12346 \
+  --task-id webhook-retries-backoff-v1 \
+  --kr O2.KR1
 ```
 
 Update status:
@@ -46,5 +56,27 @@ python3 scripts/project-management/bitrix24_pm_sync.py add-comment \
   --message "Done. commit=abc123 eval=eval/results/....json"
 ```
 
+Add final result message to task chat:
+```bash
+python3 scripts/project-management/bitrix24_pm_sync.py add-result \
+  --bitrix-task-id 12346 \
+  --message "Final result: feature delivered, tests passed, UAT passed"
+```
+
+If `tasks.task.chat.message.send` is unavailable on your portal, script automatically falls back to `task.commentitem.add` and still posts `[RESULT] ...` message.
+Result checkbox can be marked manually in UI (current process decision).
+
 ## 4) Status values note
 Bitrix24 task `STATUS` values can differ by API/use-case. Validate status codes in your portal and standardize them in your PM workflow.
+
+## 5) New Tasks API
+Starting from `tasks` module version `25.700.0`, comments are moved to task chat and new API format is available with `/rest/api/`.
+
+The script supports this via `B24_API_MODE`:
+- `auto` (default): tries `/rest/api/...` first, then `/rest/...`
+- `new`: only `/rest/api/...`
+- `legacy`: only `/rest/...`
+
+## 6) Naming and hierarchy
+Use strict naming and hierarchy rules:
+- `docs/project-management/bitrix24-templates/naming-and-hierarchy.md`

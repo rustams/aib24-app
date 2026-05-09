@@ -2,7 +2,8 @@
 
 ## 1. Epic Identity
 - Epic ID:
-- Epic Name:
+- Epic Name (must follow `naming-and-hierarchy.md`):
+- Epic Number (`N`):
 - Project:
 - Owner:
 - Start Date:

@@ -15,6 +15,13 @@ Every substantial task must keep these links in sync:
 3. Execution status and quality gate status.
 4. Final evidence links (commit/PR/eval/UAT notes).
 
+## Hierarchy Contract
+1. Epic is a top-level Bitrix24 task (no parent).
+2. Task is always a child of Epic (`PARENT_ID=<epic_id>`).
+3. Subtask is always a child of Task/Subtask (`PARENT_ID=<immediate_parent_id>`).
+4. Nesting depth is unlimited, but parent-child linkage must remain strict.
+5. Naming must follow `bitrix24-templates/naming-and-hierarchy.md`.
+
 ## Status Mapping
 - Bitrix24 `Planned` <-> Router plan created.
 - Bitrix24 `In Progress` <-> Worker execution ongoing.
@@ -28,6 +35,7 @@ Every substantial task must keep these links in sync:
 2. Start execution: attach plan path and owner.
 3. Pre-review: attach checks/eval evidence.
 4. Closure: attach completion summary and validation evidence.
+5. Before setting `Done`, publish final execution result message into task chat via `tasks.task.chat.message.send` (wrapper: `make b24-task-result ...`).
 
 ## Cadence
 - Daily: status and blockers refresh.

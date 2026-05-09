@@ -68,6 +68,7 @@ description: Используй этот skill, когда пользовате�
 4. Какие риски/ограничения остались.
 5. Следующие шаги (если нужны).
 6. `ExecutionClosure` payload по шаблону `templates/coordination/execution-closure.template.json`.
+7. Короткий текст `final_result_message` для публикации в Bitrix24 task chat.
 
 ## Token and Context Policy
 Применяй политики в порядке приоритета:
@@ -92,7 +93,8 @@ description: Используй этот skill, когда пользовате�
 1. При старте substantial task ожидай входной `ExecutionRequest` по шаблону `templates/coordination/execution-request.template.json`.
 2. Во время работы отправляй `ExecutionUpdate`.
 3. При завершении отправляй `ExecutionClosure` с evidence.
-4. Не переводи задачу в завершение без передачи `ExecutionClosure` в `project-admin-agent`.
+4. Перед завершением сформируй `final_result_message` для Bitrix24.
+5. Не переводи задачу в завершение без передачи `ExecutionClosure` в `project-admin-agent`.
 
 ## Command Shortcuts
 - Инициализация плана: `make agent-plan-init TASK_ID=<task-id>`
