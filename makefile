@@ -1,4 +1,4 @@
-.PHONY: help dev-init create-version delete-version dev-front dev-php dev-python dev-node prod-php prod-python prod-node status ps down down-all logs logs-nginxproxy clean composer-install composer-update composer-dumpautoload composer db-create db-migrate db-migrate-create db-schema-update db-schema-validate queue-up queue-down install-flow-check test-telemetry test-telemetry-null test-telemetry-real test-telemetry-config test-telemetry-factory test-telemetry-di test-telemetry-integration test-telemetry-profiles test-telemetry-attribute-groups test-telemetry-filtering test-telemetry-monolog test-telemetry-monolog-e2e test-telemetry-profiles-e2e test-telemetry-e2e test-telemetry-app-events test-telemetry-app-lifecycle test-telemetry-ui-events test-telemetry-action-events test-telemetry-api-calls test-telemetry-error-tracking test-telemetry-session-context test-telemetry-frontend-events test-telemetry-frontend-e2e
+.PHONY: help dev-init create-version delete-version dev-front dev-php dev-python dev-node prod-php prod-python prod-node status ps down down-all logs logs-nginxproxy clean composer-install composer-update composer-dumpautoload composer db-create db-migrate db-migrate-create db-schema-update db-schema-validate queue-up queue-down install-flow-check test-telemetry test-telemetry-null test-telemetry-real test-telemetry-config test-telemetry-factory test-telemetry-di test-telemetry-integration test-telemetry-profiles test-telemetry-attribute-groups test-telemetry-filtering test-telemetry-monolog test-telemetry-monolog-e2e test-telemetry-profiles-e2e test-telemetry-e2e test-telemetry-app-events test-telemetry-app-lifecycle test-telemetry-ui-events test-telemetry-action-events test-telemetry-api-calls test-telemetry-error-tracking test-telemetry-session-context test-telemetry-frontend-events test-telemetry-frontend-e2e agent-eval agent-plan-init agent-clean-artifacts
 
 # Variables
 DOCKER_COMPOSE = docker-compose
@@ -81,6 +81,11 @@ help: ## Show this help message
 	@echo "  test-telemetry-session-context Run session ID propagation tests"
 	@echo "  test-telemetry-frontend-events Run frontend telemetry endpoint tests (Sprint 8)"
 	@echo "  test-telemetry-frontend-e2e  Run frontend telemetry full-flow E2E test (requires b24-ai-starter-otel)"
+	@echo ""
+	@echo "🤖 Agent System:"
+	@echo "  agent-eval        Run agent baseline evaluation"
+	@echo "  agent-plan-init   Create a dated plan file in scratch/plans"
+	@echo "  agent-clean-artifacts Clean runtime agent artifacts"
 	@echo ""
 	@echo "💡 Quick start: make dev-init"
 	@echo ""
@@ -451,3 +456,25 @@ db-restore:
 	else \
 	  COMPOSE_PROFILES=db-postgres $(DOCKER_COMPOSE) exec -T database-postgres psql -U $${DB_USER:-appuser} $${DB_NAME:-appdb} < $(file); \
 	fi
+
+# Agent system
+agent-eval:
+	@python3 scripts/agent-system/eval_runner.py --cases eval/cases/baseline.jsonl
+
+agent-plan-init:
+	@TASK_ID_VALUE=$${TASK_ID:-general}; \
+	DATE_VALUE=$$(date +%Y%m%d); \
+	PLAN_PATH="scratch/plans/$${DATE_VALUE}-$${TASK_ID_VALUE}.md"; \
+	if [ -f "$$PLAN_PATH" ]; then \
+	  echo "Plan already exists: $$PLAN_PATH"; \
+	else \
+	  cp templates/agent-workflows/router-task-template.md "$$PLAN_PATH"; \
+	  echo "Created: $$PLAN_PATH"; \
+	fi
+
+agent-clean-artifacts:
+	@find scratch/tool_outputs -type f ! -name '.gitkeep' -delete
+	@find scratch/plans -type f ! -name '.gitkeep' -delete
+	@find artifacts/agents -type f ! -name '.gitkeep' -delete
+	@find eval/results -type f ! -name '.gitkeep' -delete
+	@echo "Agent runtime artifacts cleaned"

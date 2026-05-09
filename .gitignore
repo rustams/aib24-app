@@ -67,3 +67,11 @@ storage/
 # Legacy typo keep + correct path
 backend/php/vendor
 backends/php/vendor
+
+# Agent system runtime artifacts
+scratch/**
+!scratch/**/.gitkeep
+artifacts/agents/**
+!artifacts/agents/**/.gitkeep
+eval/results/**
+!eval/results/**/.gitkeep
