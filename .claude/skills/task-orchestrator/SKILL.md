@@ -39,6 +39,7 @@ description: Используй этот skill, когда пользовате�
 1. Выполняй пакеты параллельно, если `write_scope` не пересекаются.
 2. Для каждого пакета веди результат по шаблону `templates/agent-workflows/worker-result-template.md`.
 3. Сохраняй результаты в `artifacts/agents/<task-id>/`.
+4. Для коммуникации с `project-admin-agent` публикуй structured update по шаблону `templates/coordination/execution-update.template.json`.
 
 ### 4) Integration
 1. Собери результаты воркеров и обработай конфликты.
@@ -66,6 +67,7 @@ description: Используй этот skill, когда пользовате�
 3. Какие проверки и eval выполнены.
 4. Какие риски/ограничения остались.
 5. Следующие шаги (если нужны).
+6. `ExecutionClosure` payload по шаблону `templates/coordination/execution-closure.template.json`.
 
 ## Token and Context Policy
 Применяй политики в порядке приоритета:
@@ -86,6 +88,12 @@ description: Используй этот skill, когда пользовате�
 ## Task System Compliance
 Оркестратор обязан соблюдать `docs/project-architecture/task-system-rules.md` как обязательный policy-файл.
 
+## Coordination Contract
+1. При старте substantial task ожидай входной `ExecutionRequest` по шаблону `templates/coordination/execution-request.template.json`.
+2. Во время работы отправляй `ExecutionUpdate`.
+3. При завершении отправляй `ExecutionClosure` с evidence.
+4. Не переводи задачу в завершение без передачи `ExecutionClosure` в `project-admin-agent`.
+
 ## Command Shortcuts
 - Инициализация плана: `make agent-plan-init TASK_ID=<task-id>`
 - Базовая оценка: `make agent-eval`
@@ -102,6 +110,10 @@ description: Используй этот skill, когда пользовате�
 - `docs/project-architecture/progress-log.md`
 - `docs/project-architecture/risk-register.md`
 - `docs/project-architecture/decisions/README.md`
+- `templates/coordination/README.md`
+- `templates/coordination/execution-request.template.json`
+- `templates/coordination/execution-update.template.json`
+- `templates/coordination/execution-closure.template.json`
 - `templates/agent-workflows/router-task-template.md`
 - `templates/agent-workflows/worker-result-template.md`
 - `templates/agent-workflows/integrator-report-template.md`

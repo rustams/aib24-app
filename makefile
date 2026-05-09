@@ -1,4 +1,4 @@
-.PHONY: help dev-init create-version delete-version dev-front dev-php dev-python dev-node prod-php prod-python prod-node status ps down down-all logs logs-nginxproxy clean composer-install composer-update composer-dumpautoload composer db-create db-migrate db-migrate-create db-schema-update db-schema-validate queue-up queue-down install-flow-check test-telemetry test-telemetry-null test-telemetry-real test-telemetry-config test-telemetry-factory test-telemetry-di test-telemetry-integration test-telemetry-profiles test-telemetry-attribute-groups test-telemetry-filtering test-telemetry-monolog test-telemetry-monolog-e2e test-telemetry-profiles-e2e test-telemetry-e2e test-telemetry-app-events test-telemetry-app-lifecycle test-telemetry-ui-events test-telemetry-action-events test-telemetry-api-calls test-telemetry-error-tracking test-telemetry-session-context test-telemetry-frontend-events test-telemetry-frontend-e2e agent-eval agent-plan-init agent-clean-artifacts
+.PHONY: help dev-init create-version delete-version dev-front dev-php dev-python dev-node prod-php prod-python prod-node status ps down down-all logs logs-nginxproxy clean composer-install composer-update composer-dumpautoload composer db-create db-migrate db-migrate-create db-schema-update db-schema-validate queue-up queue-down install-flow-check test-telemetry test-telemetry-null test-telemetry-real test-telemetry-config test-telemetry-factory test-telemetry-di test-telemetry-integration test-telemetry-profiles test-telemetry-attribute-groups test-telemetry-filtering test-telemetry-monolog test-telemetry-monolog-e2e test-telemetry-profiles-e2e test-telemetry-e2e test-telemetry-app-events test-telemetry-app-lifecycle test-telemetry-ui-events test-telemetry-action-events test-telemetry-api-calls test-telemetry-error-tracking test-telemetry-session-context test-telemetry-frontend-events test-telemetry-frontend-e2e agent-eval agent-plan-init agent-clean-artifacts b24-create-epic b24-create-task b24-update-task-status b24-task-comment b24-task-show b24-task-list
 
 # Variables
 DOCKER_COMPOSE = docker-compose
@@ -86,6 +86,14 @@ help: ## Show this help message
 	@echo "  agent-eval        Run agent baseline evaluation"
 	@echo "  agent-plan-init   Create a dated plan file in scratch/plans"
 	@echo "  agent-clean-artifacts Clean runtime agent artifacts"
+	@echo ""
+	@echo "📋 Bitrix24 PM:"
+	@echo "  b24-create-epic   Create Bitrix24 epic task"
+	@echo "  b24-create-task   Create Bitrix24 task"
+	@echo "  b24-update-task-status Update task status"
+	@echo "  b24-task-comment  Add comment to task"
+	@echo "  b24-task-show     Show task by id"
+	@echo "  b24-task-list     List tasks"
 	@echo ""
 	@echo "💡 Quick start: make dev-init"
 	@echo ""
@@ -478,3 +486,29 @@ agent-clean-artifacts:
 	@find artifacts/agents -type f ! -name '.gitkeep' -delete
 	@find eval/results -type f ! -name '.gitkeep' -delete
 	@echo "Agent runtime artifacts cleaned"
+
+# Bitrix24 PM integration
+b24-create-epic:
+	@test -n "$(TITLE)" || (echo "Usage: make b24-create-epic TITLE='...' [DESCRIPTION='...'] [TASK_ID='...'] [KR='...'] [RESPONSIBLE_ID='...'] [DEADLINE='...']"; exit 1)
+	@python3 scripts/project-management/bitrix24_pm_sync.py create-epic --title "$(TITLE)" --description "$(DESCRIPTION)" --task-id "$(TASK_ID)" --kr "$(KR)" --responsible-id "$(RESPONSIBLE_ID)" --deadline "$(DEADLINE)"
+
+b24-create-task:
+	@test -n "$(TITLE)" || (echo "Usage: make b24-create-task TITLE='...' [DESCRIPTION='...'] [TASK_ID='...'] [KR='...'] [PARENT_ID='...'] [RESPONSIBLE_ID='...'] [DEADLINE='...'] [DOD='...'] [UAT='...'] [TECH_CHECKS='...']"; exit 1)
+	@python3 scripts/project-management/bitrix24_pm_sync.py create-task --title "$(TITLE)" --description "$(DESCRIPTION)" --task-id "$(TASK_ID)" --kr "$(KR)" --parent-id "$(PARENT_ID)" --responsible-id "$(RESPONSIBLE_ID)" --deadline "$(DEADLINE)" --dod "$(DOD)" --uat "$(UAT)" --tech-checks "$(TECH_CHECKS)" --evidence "$(EVIDENCE)"
+
+b24-update-task-status:
+	@test -n "$(BITRIX_TASK_ID)" || (echo "Usage: make b24-update-task-status BITRIX_TASK_ID=123 STATUS=3 [EVIDENCE='...'] [KR='...']"; exit 1)
+	@test -n "$(STATUS)" || (echo "Usage: make b24-update-task-status BITRIX_TASK_ID=123 STATUS=3 [EVIDENCE='...'] [KR='...']"; exit 1)
+	@python3 scripts/project-management/bitrix24_pm_sync.py update-status --bitrix-task-id "$(BITRIX_TASK_ID)" --status "$(STATUS)" --evidence "$(EVIDENCE)" --kr "$(KR)"
+
+b24-task-comment:
+	@test -n "$(BITRIX_TASK_ID)" || (echo "Usage: make b24-task-comment BITRIX_TASK_ID=123 MESSAGE='...'"; exit 1)
+	@test -n "$(MESSAGE)" || (echo "Usage: make b24-task-comment BITRIX_TASK_ID=123 MESSAGE='...'"; exit 1)
+	@python3 scripts/project-management/bitrix24_pm_sync.py add-comment --bitrix-task-id "$(BITRIX_TASK_ID)" --message "$(MESSAGE)"
+
+b24-task-show:
+	@test -n "$(BITRIX_TASK_ID)" || (echo "Usage: make b24-task-show BITRIX_TASK_ID=123"; exit 1)
+	@python3 scripts/project-management/bitrix24_pm_sync.py show-task --bitrix-task-id "$(BITRIX_TASK_ID)"
+
+b24-task-list:
+	@python3 scripts/project-management/bitrix24_pm_sync.py list-tasks --group-id "$(GROUP_ID)" --status "$(STATUS)"

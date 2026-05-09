@@ -1,0 +1,34 @@
+{
+  "task_id": "short-kebab-task-id",
+  "bitrix_task_id": "optional-bitrix-task-id",
+  "epic_id": "optional-bitrix-epic-task-id",
+  "goal": "Business and delivery goal",
+  "scope": {
+    "in": ["what is included"],
+    "out": ["what is excluded"]
+  },
+  "priority": "medium",
+  "deadline": "2026-05-31",
+  "kr_links": ["O1.KR2"],
+  "dod": [
+    "technical checks passed",
+    "uat passed",
+    "evidence links attached"
+  ],
+  "tech_checks": [
+    "unit tests",
+    "integration tests",
+    "make agent-eval"
+  ],
+  "uat": {
+    "persona": "Project manager",
+    "scenario": [
+      "Open page X",
+      "Perform action Y",
+      "Observe outcome Z"
+    ],
+    "success_criteria": "Expected behavior is visible to user"
+  },
+  "constraints": ["budget", "timeline", "compliance"],
+  "notes": "Any additional context"
+}

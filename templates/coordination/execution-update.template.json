@@ -1,0 +1,20 @@
+{
+  "task_id": "short-kebab-task-id",
+  "bitrix_task_id": "12345",
+  "status": "in_progress",
+  "progress_pct": 40,
+  "phase": "worker_execution",
+  "summary": "Current state summary",
+  "changed_files": ["path/file1", "path/file2"],
+  "blockers": [
+    {
+      "type": "dependency",
+      "description": "Waiting for API key",
+      "owner": "pm",
+      "eta": "2026-05-10"
+    }
+  ],
+  "next_step": "Run integration tests",
+  "eta": "2026-05-11",
+  "updated_at": "2026-05-09T12:00:00Z"
+}

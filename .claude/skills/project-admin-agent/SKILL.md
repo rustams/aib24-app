@@ -29,6 +29,11 @@ description: Используй этот skill, когда нужно опера
 - `docs/project-architecture/quality-gates.md`
 - `docs/project-architecture/risk-register.md`
 - `docs/project-architecture/progress-log.md`
+- `templates/coordination/README.md`
+- `templates/coordination/execution-request.template.json`
+- `templates/coordination/execution-update.template.json`
+- `templates/coordination/execution-closure.template.json`
+- `docs/project-management/process/bitrix24-integration.md`
 
 ## Operating Cycle
 
@@ -56,15 +61,18 @@ description: Используй этот skill, когда нужно опера
    - user validation scenario;
    - DoD.
 3. Для substantial task требуй ссылку на `scratch/plans/<date>-<task-id>.md`.
+4. Для передачи в исполнение сформируй `ExecutionRequest` по шаблону coordination.
 
 ### 4) Sync with Execution
 1. Сопоставляй статусы по `sync-regulation.md`.
-2. На этапах review/closure требуй evidence:
+2. Используй `ExecutionUpdate` и `ExecutionClosure` как единственный структурированный канал статуса/evidence от `task-orchestrator`.
+3. Синхронизируй Bitrix24 через CLI `scripts/project-management/bitrix24_pm_sync.py` (или make wrappers `b24-*`).
+4. На этапах review/closure требуй evidence:
    - checks/eval report;
    - commit/PR link;
    - UAT notes;
    - ADR link (если применимо).
-3. Не переводи задачу в Done без прохождения quality gates.
+5. Не переводи задачу в Done без прохождения quality gates.
 
 ### 5) Progress and Risk Control
 1. Ежедневно обновляй статусы и блокеры.
@@ -86,12 +94,23 @@ description: Используй этот skill, когда нужно опера
 
 Перед передачей задачи в исполнение:
 1. Убедись, что Task оформлен корректно.
-2. Передай чёткий brief в `task-orchestrator`.
+2. Передай `ExecutionRequest` + чёткий brief в `task-orchestrator`.
 
 После исполнения:
-1. Прими evidence от `task-orchestrator`.
+1. Прими `ExecutionClosure` и evidence от `task-orchestrator`.
 2. Обнови статус в Bitrix24.
 3. Обнови governance документы и отчёт PM.
+
+## Bitrix24 Command Contract
+Используй эти команды (или соответствующие make wrappers):
+1. `create-epic`
+2. `create-task`
+3. `update-status`
+4. `add-comment`
+5. `show-task`
+6. `list-tasks`
+
+Никогда не закрывай task в Bitrix24 без evidence-ссылок.
 
 ## Escalation Rules
 Немедленно эскалируй PM, если:

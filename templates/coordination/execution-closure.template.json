@@ -1,0 +1,19 @@
+{
+  "task_id": "short-kebab-task-id",
+  "bitrix_task_id": "12345",
+  "status": "done",
+  "completion_summary": "What was delivered",
+  "evidence": {
+    "plan_path": "scratch/plans/20260509-task.md",
+    "artifacts": ["artifacts/agents/task/worker-result.md"],
+    "eval_report": "eval/results/20260509T120000Z-baseline-report.json",
+    "commits": ["abc1234"],
+    "prs": ["https://..."],
+    "tests": ["pytest ... passed"],
+    "uat_notes": "User scenario validated",
+    "adrs": ["docs/project-architecture/decisions/0002-...md"]
+  },
+  "risks_remaining": ["Known non-critical caveat"],
+  "quality_gates_passed": true,
+  "closed_at": "2026-05-09T13:00:00Z"
+}
