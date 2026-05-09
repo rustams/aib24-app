@@ -44,6 +44,8 @@ __pycache__/
 .vscode/
 tmp/
 temp/
+.playwright-mcp/
+frontend/node-compile-cache/
 
 # Local env files
 .env
