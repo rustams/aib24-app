@@ -25,6 +25,17 @@ interface ActionState {
   result: string
 }
 
+type B24ResultEnvelope = {
+  result?: unknown
+}
+
+function extractB24Result(payload: unknown): unknown {
+  if (payload && typeof payload === 'object' && 'result' in payload) {
+    return (payload as B24ResultEnvelope).result
+  }
+  return undefined
+}
+
 function makeState(): ActionState {
   return { status: 'idle', result: '' }
 }
@@ -124,8 +135,8 @@ async function doB24UserCurrent() {
   try {
     track('b24_api_call', { 'b24.method': 'user.current', 'ui.path': route.path })
     const res = $b24 ? await callV3($b24, { method: 'user.current', params: {} }) : null
-    const data = (res?.getData?.() ?? res) as any
-    const user = Array.isArray(data?.result) ? data.result[0] : data?.result
+    const result = extractB24Result(res?.getData?.() ?? res)
+    const user = Array.isArray(result) ? result[0] : result
     setOk(state.b24User, `user.current → ID: ${user?.ID}, name: ${user?.NAME} ${user?.LAST_NAME}`)
   } catch (err) {
     setErr(state.b24User, err)
@@ -138,8 +149,8 @@ async function doB24StatusList() {
   try {
     track('b24_api_call', { 'b24.method': 'crm.status.list', 'ui.path': route.path })
     const res = $b24 ? await callV3($b24, { method: 'crm.status.list', params: {} }) : null
-    const data = (res?.getData?.() ?? res) as any
-    const count = Array.isArray(data?.result) ? data.result.length : '?'
+    const result = extractB24Result(res?.getData?.() ?? res)
+    const count = Array.isArray(result) ? result.length : '?'
     setOk(state.b24Status, `crm.status.list → ${count} статусов`)
   } catch (err) {
     setErr(state.b24Status, err)

@@ -6,6 +6,18 @@ type CallOptions = {
   requestId?: string
 }
 
+type B24CallExecutor = {
+  make: (options: CallOptions) => Promise<unknown>
+}
+
+function getV2Executor($b24: B24Frame): B24CallExecutor {
+  return $b24.actions.v2.call as unknown as B24CallExecutor
+}
+
+function getV3Executor($b24: B24Frame): B24CallExecutor {
+  return $b24.actions.v3.call as unknown as B24CallExecutor
+}
+
 const V2_FALLBACK_KEY = 'nm.v2_fallback_methods'
 const v2FallbackMethods = new Set<string>()
 let v2FallbackLoaded = false
@@ -83,17 +95,17 @@ export async function callV3($b24: B24Frame, options: CallOptions) {
   loadV2FallbackMethods()
 
   if (v2FallbackMethods.has(prepared.method)) {
-    return $b24.actions.v2.call.make(prepared as any)
+    return await getV2Executor($b24).make(prepared)
   }
 
   try {
-    return await $b24.actions.v3.call.make(prepared as any)
+    return await getV3Executor($b24).make(prepared)
   } catch (error) {
     if (!isV3UnsupportedMethodError(error)) {
       throw error
     }
 
     saveV2FallbackMethod(prepared.method)
-    return $b24.actions.v2.call.make(prepared as any)
+    return await getV2Executor($b24).make(prepared)
   }
 }

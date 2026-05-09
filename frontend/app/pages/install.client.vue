@@ -70,6 +70,17 @@ type InitData = {
     description: string
   }[]
 }
+
+type B24ResultEnvelope = {
+  result?: unknown
+}
+
+function extractB24Result(payload: unknown): unknown {
+  if (payload && typeof payload === 'object' && 'result' in payload) {
+    return (payload as B24ResultEnvelope).result
+  }
+  return undefined
+}
 // endregion ////
 
 // region Steps ////
@@ -288,11 +299,16 @@ async function makeInit(): Promise<void> {
       callV3($b24, { method: 'placement.get' })
     ])
 
+    const appInfo = extractB24Result(appInfoRes.getData())
+    const profile = extractB24Result(profileRes.getData())
+    const userFieldTypeList = extractB24Result(userFieldTypeListRes.getData())
+    const placementList = extractB24Result(placementListRes.getData())
+
     steps.value.init.data = {
-      appInfo: (appInfoRes.getData() as any)?.result ?? {},
-      profile: (profileRes.getData() as any)?.result ?? {},
-      userFieldTypeList: (userFieldTypeListRes.getData() as any)?.result ?? [],
-      placementList: (placementListRes.getData() as any)?.result ?? []
+      appInfo: (appInfo && typeof appInfo === 'object' ? appInfo : {}) as InitData['appInfo'],
+      profile: (profile && typeof profile === 'object' ? profile : {}) as InitData['profile'],
+      userFieldTypeList: Array.isArray(userFieldTypeList) ? userFieldTypeList as InitData['userFieldTypeList'] : [],
+      placementList: Array.isArray(placementList) ? placementList as InitData['placementList'] : []
     } as InitData
   }
 }
